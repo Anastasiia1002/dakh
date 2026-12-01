@@ -7,6 +7,7 @@ import { RoomCard } from '../components/RoomCard'
 import { site } from '../data/catalog'
 import { setPageSeo } from '../components/DocumentHead'
 import { seoForDetail } from '../lib/seo'
+import { PAGE_SHELL } from '../lib/layout'
 import { siteLink } from '../lib/siteChrome'
 import { amenityGroups, cardAmenities, detailPreviewAmenities, showAmenityGroupHeading } from '../lib/catalog/amenities'
 import {
@@ -122,7 +123,7 @@ function AccommodationDetail({ category, apiSlug }: { category: AccommodationCat
             className="absolute inset-0 h-full w-full"
           />
           <div className="absolute inset-0 bg-wood/40" />
-          <div className="relative mx-auto flex min-h-[42svh] w-full max-w-6xl flex-col justify-end px-4 pb-16 pt-28 sm:px-6 md:min-h-[56vh] md:pb-20">
+          <div className={`relative flex min-h-[42svh] flex-col justify-end pb-16 pt-28 md:min-h-[56vh] md:pb-20 ${PAGE_SHELL}`}>
             <nav aria-label="Шлях" className="text-sm font-medium text-linen/80">
               <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <li>
@@ -155,7 +156,7 @@ function AccommodationDetail({ category, apiSlug }: { category: AccommodationCat
           </div>
         </section>
       ) : detail.status === 'ready' && room ? (
-        <header className="mx-auto max-w-6xl px-4 pt-28 sm:px-6">
+        <header className={`pt-28 ${PAGE_SHELL}`}>
           <h1 className="max-w-4xl font-display text-5xl leading-[1.08] text-balance">{title}</h1>
         </header>
       ) : (
@@ -166,7 +167,7 @@ function AccommodationDetail({ category, apiSlug }: { category: AccommodationCat
         <DeferredGallery key={room.id} images={images} lightboxImages={images} title={title} />
       ) : null}
 
-      <section className="mx-auto mt-8 grid max-w-6xl items-start gap-10 px-4 pb-28 sm:px-6 lg:mt-14 lg:grid-cols-[minmax(0,1.86fr)_minmax(18rem,1fr)] lg:gap-14 lg:pb-24">
+      <section className={`mt-8 grid items-start gap-10 pb-28 lg:mt-14 lg:grid-cols-[minmax(0,1.86fr)_minmax(18rem,1fr)] lg:gap-14 lg:pb-24 ${PAGE_SHELL}`}>
         {detail.status === 'ready' && room ? (
           <>
             <div className="min-w-0">
@@ -201,7 +202,7 @@ function AccommodationDetail({ category, apiSlug }: { category: AccommodationCat
       </section>
 
       {others.length > 0 ? (
-        <section className="mx-auto mt-16 max-w-6xl px-4 sm:px-6 lg:mt-24">
+        <section className={`mt-16 lg:mt-24 ${PAGE_SHELL}`}>
           <h2 className="font-display text-4xl">Спробуйте також</h2>
           <div className="mt-8 grid gap-10 md:grid-cols-2">
             {others.map((item) => (
@@ -211,7 +212,7 @@ function AccommodationDetail({ category, apiSlug }: { category: AccommodationCat
         </section>
       ) : null}
 
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <div className={`py-12 ${PAGE_SHELL}`}>
         <Link
           to={listPath}
           className={`inline-flex ${siteLink}`}

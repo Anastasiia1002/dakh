@@ -1,72 +1,29 @@
 import { useSearchParams } from 'react-router-dom'
-import { stayUrlFromSearch, type StayUrlState } from '../lib/publicBooking/stayUrl'
-import { siteCard, siteField, siteLabel } from '../lib/siteChrome'
+import { mergeStayIntoSearch, stayUrlFromSearch } from '../lib/publicBooking/stayUrl'
+import { BookingCalendar } from './BookingCalendar'
 
+/** Listing search uses the shared calendar. Availability rules stay on checkout and room detail. */
 export function StayBar() {
   const [params, setParams] = useSearchParams()
   const stay = stayUrlFromSearch(params)
 
-  function patch(next: Partial<StayUrlState>) {
-    const merged = { ...stay, ...next }
-    const copy = new URLSearchParams(params)
-    if (merged.from) copy.set('from', merged.from)
-    else copy.delete('from')
-    if (merged.to && merged.from && merged.to > merged.from) copy.set('to', merged.to)
-    else copy.delete('to')
-    if (merged.adults !== 2) copy.set('adults', String(merged.adults))
-    else copy.delete('adults')
-    if (merged.children !== 0) copy.set('children', String(merged.children))
-    else copy.delete('children')
-    setParams(copy, { replace: true })
-  }
-
   return (
-    <form
-      id="stay-dates"
-      className={`${siteCard} grid grid-cols-2 gap-3 p-4 md:p-5 lg:grid-cols-4`}
-      onSubmit={(event) => event.preventDefault()}
-    >
-      <label className="text-sm">
-        <span className={`mb-1 block ${siteLabel}`}>Заїзд</span>
-        <input
-          type="date"
-          value={stay.from}
-          onChange={(event) => patch({ from: event.target.value, to: stay.to && event.target.value >= stay.to ? '' : stay.to })}
-          className={siteField}
-        />
-      </label>
-      <label className="text-sm">
-        <span className={`mb-1 block ${siteLabel}`}>Виїзд</span>
-        <input
-          type="date"
-          value={stay.to}
-          min={stay.from || undefined}
-          onChange={(event) => patch({ to: event.target.value })}
-          className={siteField}
-        />
-      </label>
-      <label className="text-sm">
-        <span className={`mb-1 block ${siteLabel}`}>Дорослі</span>
-        <input
-          type="number"
-          min={1}
-          max={12}
-          value={stay.adults}
-          onChange={(event) => patch({ adults: Number(event.target.value) || 1 })}
-          className={siteField}
-        />
-      </label>
-      <label className="text-sm">
-        <span className={`mb-1 block ${siteLabel}`}>Діти</span>
-        <input
-          type="number"
-          min={0}
-          max={12}
-          value={stay.children}
-          onChange={(event) => patch({ children: Number(event.target.value) || 0 })}
-          className={siteField}
-        />
-      </label>
-    </form>
+    <div id="stay-dates">
+      <BookingCalendar
+        checkIn={stay.from}
+        checkOut={stay.to}
+        adults={stay.adults}
+        kids={stay.children}
+        onChange={(next) => {
+          const merged = {
+            from: next.checkIn ?? stay.from,
+            to: next.checkOut ?? stay.to,
+            adults: next.adults ?? stay.adults,
+            children: next.children ?? stay.children,
+          }
+          setParams(mergeStayIntoSearch(params, merged), { replace: true })
+        }}
+      />
+    </div>
   )
 }

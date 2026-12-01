@@ -224,6 +224,8 @@ describe('catalog screens', () => {
     const visible = `${html}${houses}${home}${layout}`
     assert.match(html, /dakh-lounge-800\.webp/)
     assert.match(html, /Оберіть дати/)
+    assert.match(html, /Виберіть дати/)
+    assert.doesNotMatch(html, /type="date"/)
     assert.match(html, /max-w-6xl/)
     assert.match(html, /px-4 sm:px-6/)
     assert.doesNotMatch(html, /md:px-10/)
@@ -327,6 +329,8 @@ describe('catalog screens', () => {
     assert.match(html, /простір для відпочинку/)
     assert.match(html, /стіл у ресторані/)
     assert.doesNotMatch(html, /унизу|внизу|Унизу|Внизу|Гуцул|готел/i)
+    assert.doesNotMatch(html, /Якщо фраза звучить як реклама/)
+    assert.doesNotMatch(html, /dakh-logo-wood/)
     assert.doesNotMatch(html, /unsplash|photo-1441974231531|grayscale/)
   })
 

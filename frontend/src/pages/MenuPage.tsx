@@ -1,5 +1,6 @@
 import { Photo } from '../components/Photo'
 import { images, site } from '../data/catalog'
+import { PAGE_SHELL } from '../lib/layout'
 import { siteBtnPrimary, siteCard } from '../lib/siteChrome'
 import { RestaurantPage } from './RestaurantPage'
 
@@ -22,7 +23,7 @@ export function MenuPage() {
           className="absolute inset-0 h-full w-full object-[center_80%]"
         />
         <div className="absolute inset-0 bg-wood/40" />
-        <div className="relative flex min-h-[58vh] flex-col items-start justify-end gap-5 px-6 pb-16 md:px-16">
+        <div className={`relative flex min-h-[58vh] flex-col items-start justify-end gap-5 pb-16 pt-28 ${PAGE_SHELL}`}>
           <p className="kicker text-linen/80">Кухня DAKH</p>
           <h1 className="font-display text-5xl text-linen md:text-7xl">Ресторан</h1>
           <a
@@ -36,7 +37,7 @@ export function MenuPage() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-5xl gap-4 px-6 py-20 md:grid-cols-3">
+      <section className={`grid gap-4 py-16 md:grid-cols-3 md:py-20 ${PAGE_SHELL}`}>
         {links.map((item) => (
           <a
             key={item.label}

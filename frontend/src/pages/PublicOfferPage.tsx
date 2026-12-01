@@ -1,3 +1,4 @@
+import { PAGE_SHELL } from '../lib/layout'
 import {
   PUBLIC_OFFER_DOCUMENT,
   PUBLIC_OFFER_LABEL,
@@ -10,7 +11,8 @@ export function PublicOfferPage({ document = PUBLIC_OFFER_DOCUMENT }: { document
   if (!publicOfferPublished(document)) return null
   const publishedOnLabel = publicOfferDateLabel(document.publishedOn)
   return (
-    <article className="mx-auto max-w-3xl px-6 pb-24 pt-28 md:pt-32">
+    <article className={`pb-24 pt-28 md:pt-32 ${PAGE_SHELL}`}>
+      <div className="max-w-3xl">
       <header>
         <p className="kicker text-clay">DAKH</p>
         <h1 className="mt-3 font-display text-5xl leading-[1.08] text-clay md:text-6xl">{PUBLIC_OFFER_LABEL}</h1>
@@ -32,6 +34,7 @@ export function PublicOfferPage({ document = PUBLIC_OFFER_DOCUMENT }: { document
             ))}
           </section>
         ))}
+      </div>
       </div>
     </article>
   )

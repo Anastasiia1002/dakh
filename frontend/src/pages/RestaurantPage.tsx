@@ -1,12 +1,13 @@
 import { Photo } from '../components/Photo'
 import { PublicOfferReference } from '../components/PublicOfferLink'
 import { featuredDishes, images, site } from '../data/catalog'
+import { PAGE_SHELL } from '../lib/layout'
 import { siteLink } from '../lib/siteChrome'
 
 export function RestaurantPage() {
   return (
     <>
-      <section className="mx-auto grid max-w-6xl items-start gap-12 px-6 py-28 md:grid-cols-2">
+      <section className={`grid items-start gap-12 py-16 md:grid-cols-2 md:py-24 ${PAGE_SHELL}`}>
         <Photo src={images.chef} alt="Кухар збирає тарілку" className="aspect-[4/5] w-full min-w-0 rounded-[1.6rem]" />
         <div className="min-w-0">
           <p className="kicker text-clay">Кухня</p>
@@ -29,7 +30,7 @@ export function RestaurantPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 pb-24">
+      <section className={`pb-20 ${PAGE_SHELL}`}>
         <h2 className="font-display text-4xl">Знакові страви нашого меню</h2>
         <div className="mt-14 grid gap-12 md:grid-cols-3">
           {featuredDishes.map((dish) => (
@@ -48,7 +49,7 @@ export function RestaurantPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 pb-28">
+      <section className={`pb-24 ${PAGE_SHELL}`}>
         <h2 className="font-display text-4xl">Краса в деталях</h2>
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           <Photo src={images.interior} alt="Зал ресторану" className="aspect-[3/4] w-full rounded-[1.6rem]" />
