@@ -9,7 +9,7 @@ import {
   seoForPath,
   sitemapLocations,
 } from './seo'
-import { mergeStayIntoSearch, stayUrlFromSearch, stayUrlSearch, withStayUrl } from './publicBooking/stayUrl'
+import { mergeStayIntoSearch, stayUrlFromSearch, stayUrlHasRange, stayUrlSearch, withStayUrl } from './publicBooking/stayUrl'
 
 describe('seo routes', () => {
   it('indexes public pages and keeps confirmation private', () => {
@@ -72,5 +72,9 @@ describe('stay URL', () => {
     assert.equal(kept.get('from'), '2026-12-20')
     assert.equal(kept.get('to'), '2026-12-22')
     assert.equal(kept.get('category'), 'houses')
+    const checkoutOnly = stayUrlFromSearch(new URLSearchParams('to=2026-12-26'))
+    assert.equal(checkoutOnly.from, '')
+    assert.equal(checkoutOnly.to, '2026-12-26')
+    assert.equal(stayUrlHasRange(checkoutOnly), false)
   })
 })

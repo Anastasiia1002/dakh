@@ -19,14 +19,14 @@ export function stayUrlFromSearch(params: URLSearchParams): StayUrlState {
   const to = params.get('to') ?? ''
   return {
     from: DATE_PATTERN.test(from) ? from : '',
-    to: DATE_PATTERN.test(to) && from && to > from ? to : '',
+    to: DATE_PATTERN.test(to) ? to : '',
     adults: readCount(params.get('adults'), 1, MAX_GUESTS, 2),
     children: readCount(params.get('children'), 0, MAX_GUESTS, 0),
   }
 }
 
 export function stayUrlHasRange(stay: StayUrlState) {
-  return Boolean(stay.from && stay.to)
+  return Boolean(stay.from && stay.to && stay.to > stay.from)
 }
 
 export function stayUrlSearch(stay: StayUrlState) {

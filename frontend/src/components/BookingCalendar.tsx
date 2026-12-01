@@ -14,6 +14,7 @@ import {
   type CalendarLoadStatus,
   type DayVisual,
 } from '../lib/publicBooking/calendar'
+import { openFieldCalendar, selectFieldDate, type ActiveDateField } from '../lib/publicBooking/fieldDates'
 import { calendarPopoverWidth, calendarUsesTwoMonths, compactCalendarFrame } from '../lib/publicBooking/roomIdentity'
 import { siteCard, siteField, siteLabel } from '../lib/siteChrome'
 import { guestPanelFrame } from '../lib/publicBooking/guestPanel'
@@ -129,7 +130,9 @@ export function BookingCalendar({
   const guestButton = useRef<HTMLButtonElement>(null)
   const checkInButton = useRef<HTMLButtonElement>(null)
   const checkOutButton = useRef<HTMLButtonElement>(null)
-  const [dateAnchor, setDateAnchor] = useState<'in' | 'out'>('in')
+  const pendingFocus = useRef('')
+  const [activeField, setActiveField] = useState<ActiveDateField>('checkIn')
+  const [fieldNotice, setFieldNotice] = useState('')
   const [place, setPlace] = useState<{ top: number; left: number; width: number; maxHeight: number } | null>(null)
   const [guestPlace, setGuestPlace] = useState<{ top: number; left: number; width: number; maxHeight: number } | null>(null)
   const [hover, setHover] = useState('')
@@ -177,12 +180,20 @@ export function BookingCalendar({
   }, [cursor, onVisibleRange])
 
   useEffect(() => {
-    if (!checkIn || !/^\d{4}-\d{2}-\d{2}$/.test(checkIn)) return
-    const year = Number(checkIn.slice(0, 4))
-    const monthIndex = Number(checkIn.slice(5, 7)) - 1
-    if (!Number.isInteger(year) || monthIndex < 0 || monthIndex > 11) return
-    setCursor((current) => (current.year === year && current.monthIndex === monthIndex ? current : { year, monthIndex }))
-  }, [checkIn])
+    if (variant === 'fields') return
+    const month = monthOf(checkIn)
+    if (!month) return
+    setCursor((current) => (current.year === month.year && current.monthIndex === month.monthIndex ? current : month))
+  }, [checkIn, variant])
+
+  useLayoutEffect(() => {
+    const iso = pendingFocus.current
+    if (!iso || panel !== 'dates') return
+    const button = root.current?.querySelector<HTMLButtonElement>(`[data-date="${iso}"]`)
+    if (!button || button.getClientRects().length === 0) return
+    button.focus()
+    pendingFocus.current = ''
+  }, [cursor, panel])
 
   useEffect(() => {
     onPanelChange?.(panel !== null)
@@ -192,7 +203,7 @@ export function BookingCalendar({
     if (panel !== 'dates') return
     function updatePlace() {
       const field = variant === 'fields'
-        ? (dateAnchor === 'out' ? checkOutButton.current : checkInButton.current)
+        ? (activeField === 'checkOut' ? checkOutButton.current : checkInButton.current)
         : null
       const el = field ?? root.current
       if (!el) return
@@ -222,7 +233,7 @@ export function BookingCalendar({
       window.removeEventListener('resize', updatePlace)
       window.removeEventListener('scroll', updatePlace, true)
     }
-  }, [panel, align, variant, dateAnchor])
+  }, [panel, align, variant, activeField])
 
   useLayoutEffect(() => {
     if (panel !== 'guests') return
@@ -261,6 +272,10 @@ export function BookingCalendar({
         : 'Дата заїзду — Дата виїзду'
 
   const guestLabel = `${adultCountLabel(adults)} · ${childCountLabel(kids)} · 1 номер`
+  const nextCheckout = checkIn ? shiftIso(checkIn, 1) : ''
+  const fieldTabIso = activeField === 'checkOut'
+    ? checkOut || focusIso || (nextCheckout.slice(0, 7) === checkIn.slice(0, 7) ? nextCheckout : checkIn)
+    : focusIso || checkIn
 
   function allowCheckIn(iso: string) {
     if (readOnly || blockedCheckIns?.has(iso)) return false
@@ -272,6 +287,32 @@ export function BookingCalendar({
     if (readOnly || blockedCheckIns?.has(checkIn) || blockedRanges?.has(`${checkIn}|${iso}`)) return false
     if (live) return canFinishCheckOut(live.status, live.hotelToday, live.days, checkIn, iso, blockedRanges, live.earliestCheckIn)
     return canUseAsCheckOut(checkIn, iso)
+  }
+
+  function isCheckoutValid(nextIn: string, nextOut: string) {
+    if (readOnly || !nextIn || !nextOut) return false
+    if (blockedCheckIns?.has(nextIn) || blockedRanges?.has(`${nextIn}|${nextOut}`)) return false
+    if (live) return canFinishCheckOut(live.status, live.hotelToday, live.days, nextIn, nextOut, blockedRanges, live.earliestCheckIn)
+    return canUseAsCheckOut(nextIn, nextOut)
+  }
+
+  function showMonth(iso: string) {
+    const month = monthOf(iso)
+    if (!month) {
+      setCursor({ year: now.getFullYear(), monthIndex: now.getMonth() })
+      return
+    }
+    setCursor(month)
+  }
+
+  function revealDate(iso: string) {
+    const month = monthOf(iso)
+    if (!month) return
+    const currentMonth = now.getFullYear() * 12 + now.getMonth()
+    if (month.year * 12 + month.monthIndex < currentMonth) return
+    pendingFocus.current = iso
+    setFocusIso(iso)
+    setCursor(month)
   }
 
   function selectDay(iso: string) {
@@ -291,15 +332,43 @@ export function BookingCalendar({
     onChange({ checkIn: iso, checkOut: '' })
   }
 
+  function selectFieldDay(iso: string) {
+    const next = selectFieldDate({
+      field: activeField,
+      iso,
+      checkIn,
+      checkOut,
+      allowCheckIn,
+      isCheckoutValid,
+    })
+    if (!next) return
+    onChange({ checkIn: next.checkIn, checkOut: next.checkOut })
+    setActiveField(next.activeField)
+    setFieldNotice(next.notice)
+    if (next.monthIso) showMonth(next.monthIso)
+    setPanel(next.close ? null : 'dates')
+    setHover('')
+  }
+
   function inRange(iso: string) {
     const end = checkOut || previewOut
     if (!checkIn || !end || end <= checkIn) return false
     return iso >= checkIn && iso < end
   }
 
-  function openDates(which: 'in' | 'out') {
-    setDateAnchor(which)
-    setPanel((current) => (current === 'dates' && dateAnchor === which ? null : 'dates'))
+  function openDates(which: ActiveDateField) {
+    const intent = openFieldCalendar({
+      requested: which,
+      checkIn,
+      checkOut,
+      open: panel === 'dates',
+      activeField,
+    })
+    setActiveField(intent.field)
+    setPanel(intent.open ? 'dates' : null)
+    if (intent.notice) setFieldNotice(intent.notice)
+    else if (intent.open) setFieldNotice('')
+    if (intent.open) showMonth(intent.monthIso)
   }
 
   const adultCap = Math.max(1, Math.min(maxAdults ?? MAX_GUESTS, MAX_GUESTS - kids))
@@ -313,15 +382,15 @@ export function BookingCalendar({
             buttonRef={checkInButton}
             label="Заїзд"
             value={checkIn}
-            expanded={panel === 'dates'}
-            onClick={() => openDates('in')}
+            expanded={panel === 'dates' && activeField === 'checkIn'}
+            onClick={() => openDates('checkIn')}
           />
           <DateField
             buttonRef={checkOutButton}
             label="Виїзд"
             value={checkOut}
-            expanded={panel === 'dates'}
-            onClick={() => openDates('out')}
+            expanded={panel === 'dates' && activeField === 'checkOut'}
+            onClick={() => openDates('checkOut')}
           />
           <CountField
             label="Дорослі"
@@ -377,30 +446,43 @@ export function BookingCalendar({
           {notice}
         </p>
       ) : null}
+      {variant === 'fields' && fieldNotice && panel !== 'dates' ? (
+        <p className="mt-3 text-sm text-clay" role="status">
+          {fieldNotice}
+        </p>
+      ) : null}
 
       {panel === 'dates' && place ? (
       <div
         data-calendar
         className={`fixed z-50 max-w-[calc(100vw-1.5rem)] overflow-x-hidden overflow-y-auto overscroll-contain border border-wood/10 bg-linen shadow-[0_16px_40px_rgba(91,56,43,0.12)] ${variant === 'fields' ? 'rounded-2xl p-3' : 'p-3 sm:p-5'}`}
         style={{ top: place.top, left: place.left, width: place.width, maxHeight: place.maxHeight }}
+        data-active-field={variant === 'fields' ? activeField : 'range'}
       >
+          {variant === 'fields' && fieldNotice ? (
+            <p className="mb-3 text-sm text-clay" role="status">
+              {fieldNotice}
+            </p>
+          ) : null}
           <div className={`grid gap-x-10 gap-y-8 ${calendarUsesTwoMonths(place.width) ? 'grid-cols-2' : 'grid-cols-1'}`}>
             <MonthGrid
               year={months[0].year}
               monthIndex={months[0].monthIndex}
               checkIn={checkIn}
               checkOut={checkOut}
-              previewOut={previewOut}
+              previewOut={variant === 'fields' ? '' : previewOut}
               pickingOut={pickingOut}
+              fieldMode={variant === 'fields' ? activeField : 'range'}
               live={live}
               inRange={inRange}
               allowCheckIn={allowCheckIn}
               allowCheckOut={allowCheckOut}
               onHover={setHover}
               onFocusDate={setFocusIso}
-              tabIso={focusIso || checkIn}
+              onRevealDate={revealDate}
+              tabIso={variant === 'fields' ? fieldTabIso : focusIso || checkIn}
               fallbackTab
-              onSelect={selectDay}
+              onSelect={variant === 'fields' ? selectFieldDay : selectDay}
               dense={variant === 'fields'}
               showPrev
               showNext
@@ -415,16 +497,18 @@ export function BookingCalendar({
               monthIndex={months[1].monthIndex}
               checkIn={checkIn}
               checkOut={checkOut}
-              previewOut={previewOut}
+              previewOut={variant === 'fields' ? '' : previewOut}
               pickingOut={pickingOut}
+              fieldMode={variant === 'fields' ? activeField : 'range'}
               live={live}
               inRange={inRange}
               allowCheckIn={allowCheckIn}
               allowCheckOut={allowCheckOut}
               onHover={setHover}
               onFocusDate={setFocusIso}
-              tabIso={focusIso || checkIn}
-              onSelect={selectDay}
+              onRevealDate={revealDate}
+              tabIso={variant === 'fields' ? fieldTabIso : focusIso || checkIn}
+              onSelect={variant === 'fields' ? selectFieldDay : selectDay}
               dense={variant === 'fields'}
               showPrev={false}
               showNext
@@ -501,9 +585,22 @@ function shiftIso(iso: string, days: number) {
 
 function moveCalendarFocus(current: HTMLButtonElement, days: number) {
   const iso = current.dataset.date
-  if (!iso) return
-  const next = current.closest('[data-calendar]')?.querySelector<HTMLButtonElement>(`[data-date="${shiftIso(iso, days)}"]`)
-  next?.focus()
+  if (!iso) return null
+  const nextIso = shiftIso(iso, days)
+  const next = current.closest('[data-calendar]')?.querySelector<HTMLButtonElement>(`[data-date="${nextIso}"]`)
+  if (next && next.getClientRects().length > 0) {
+    next.focus()
+    return null
+  }
+  return nextIso
+}
+
+function monthOf(iso: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null
+  const year = Number(iso.slice(0, 4))
+  const monthIndex = Number(iso.slice(5, 7)) - 1
+  if (!Number.isInteger(year) || monthIndex < 0 || monthIndex > 11) return null
+  return { year, monthIndex }
 }
 
 function MonthGrid({
@@ -513,12 +610,14 @@ function MonthGrid({
   checkOut,
   previewOut,
   pickingOut,
+  fieldMode = 'range',
   live,
   inRange,
   allowCheckIn,
   allowCheckOut,
   onHover,
   onFocusDate,
+  onRevealDate,
   tabIso,
   fallbackTab = false,
   onSelect,
@@ -537,12 +636,14 @@ function MonthGrid({
   checkOut: string
   previewOut: string
   pickingOut: boolean
+  fieldMode?: 'range' | ActiveDateField
   live?: Props['live']
   inRange: (iso: string) => boolean
   allowCheckIn: (iso: string) => boolean
   allowCheckOut: (iso: string) => boolean
   onHover: (iso: string) => void
   onFocusDate: (iso: string) => void
+  onRevealDate?: (iso: string) => void
   tabIso: string
   fallbackTab?: boolean
   onSelect: (iso: string) => void
@@ -603,31 +704,54 @@ function MonthGrid({
             : iso < todayIso()
               ? 'past'
               : 'open'
-          const checkoutOnly = Boolean(live && pickingOut && allowCheckOut(iso) && visual !== 'available' && visual !== 'past')
-          const selectable = pickingOut ? allowCheckOut(iso) || allowCheckIn(iso) : allowCheckIn(iso)
+          const activeIso = fieldMode === 'checkIn' ? checkIn : fieldMode === 'checkOut' ? checkOut : ''
+          const otherIso = fieldMode === 'checkIn' ? checkOut : fieldMode === 'checkOut' ? checkIn : ''
+          const clearsActive = Boolean(activeIso) && iso === activeIso
+          const checkoutOnly = Boolean(
+            live && (fieldMode === 'checkOut' || pickingOut) && allowCheckOut(iso) && visual !== 'available' && visual !== 'past',
+          )
+          const selectable = clearsActive
+            ? true
+            : fieldMode === 'checkOut'
+              ? allowCheckOut(iso)
+              : fieldMode === 'checkIn'
+                ? allowCheckIn(iso)
+                : pickingOut
+                  ? allowCheckOut(iso) || allowCheckIn(iso)
+                  : allowCheckIn(iso)
           const isIn = iso === checkIn
           const isOut = Boolean(rangeEnd) && iso === rangeEnd && iso !== checkIn
-          const edge = isIn || isOut
-          const mid = inRange(iso) && !edge
+          const edge = fieldMode === 'range' ? isIn || isOut : false
+          const role = fieldMode === 'range' ? 'none' : iso === activeIso ? 'active' : iso === otherIso ? 'other' : 'none'
+          const mid = inRange(iso) && !edge && role === 'none'
           const showBar = Boolean(rangeEnd && rangeEnd > checkIn && (mid || isIn || isOut))
           const reason = live?.days[iso]?.reason ?? null
-          const explanation =
-            live && visual !== 'open' ? dayStatusCopy(visual, reason) : visual === 'past' ? 'Минула дата' : ''
+          const beforeCheckIn = fieldMode === 'checkOut' && Boolean(checkIn) && iso <= checkIn
+          const explanation = beforeCheckIn
+            ? 'Виїзд лише після заїзду'
+            : live && visual !== 'open'
+              ? dayStatusCopy(visual, reason)
+              : visual === 'past'
+                ? 'Минула дата'
+                : ''
           return (
             <button
               key={iso}
               type="button"
               aria-disabled={!selectable}
               aria-label={
-                !selectable && (visual === 'available' || visual === 'open')
-                  ? `${formatDate(iso)}, заїзд недоступний`
-                  : live
-                    ? dayAriaLabel(iso, visual === 'open' ? 'unknown' : visual, checkoutOnly, reason)
-                    : `${formatDate(iso)}${visual === 'past' ? ', минула дата' : ''}`
+                beforeCheckIn
+                  ? `${formatDate(iso)}, виїзд лише після заїзду`
+                  : !selectable && (visual === 'available' || visual === 'open')
+                    ? `${formatDate(iso)}, заїзд недоступний`
+                    : live
+                      ? dayAriaLabel(iso, visual === 'open' ? 'unknown' : visual, checkoutOnly, reason)
+                      : `${formatDate(iso)}${visual === 'past' ? ', минула дата' : ''}`
               }
               title={explanation && !selectable ? explanation : undefined}
-              aria-pressed={edge || undefined}
+              aria-pressed={fieldMode === 'range' ? edge || undefined : role === 'active' || undefined}
               data-date={iso}
+              data-endpoint={role === 'other' ? 'other' : undefined}
               data-availability={live ? visual : undefined}
               tabIndex={iso === tabIso || (fallbackTab && !tabIso && iso === cells.find(Boolean)) ? 0 : -1}
               onMouseEnter={() => onHover(iso)}
@@ -640,6 +764,11 @@ function MonthGrid({
                 if (selectable) onSelect(iso)
               }}
               onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  if (selectable) onSelect(iso)
+                  return
+                }
                 const weekIndex = weekdayMon0(iso)
                 const step =
                   event.key === 'ArrowRight'
@@ -657,7 +786,8 @@ function MonthGrid({
                               : 0
                 if (!step) return
                 event.preventDefault()
-                moveCalendarFocus(event.currentTarget, step)
+                const hidden = moveCalendarFocus(event.currentTarget, step)
+                if (hidden) onRevealDate?.(hidden)
               }}
               className={`relative min-w-0 touch-manipulation focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay ${dense ? 'h-10' : 'aspect-square'} ${selectable ? '' : 'cursor-not-allowed'}`}
             >
@@ -667,7 +797,7 @@ function MonthGrid({
                   className={`pointer-events-none absolute inset-y-2 bg-beige/80 ${isIn ? 'left-1/2 right-0' : isOut ? 'right-1/2 left-0' : 'inset-x-0'}`}
                 />
               ) : null}
-              <span className={numberClass(visual, edge)}>{Number(iso.slice(8))}</span>
+              <span className={numberClass(visual, edge, role, selectable)}>{Number(iso.slice(8))}</span>
             </button>
           )
         })}
@@ -739,9 +869,16 @@ function Stepper({
   )
 }
 
-function numberClass(visual: DayVisual | 'open', edge: boolean) {
+function numberClass(
+  visual: DayVisual | 'open',
+  edge: boolean,
+  role: 'active' | 'other' | 'none' = 'none',
+  selectable = true,
+) {
   const base = 'pointer-events-none relative z-10 mx-auto flex aspect-square w-[78%] items-center justify-center rounded-full text-sm leading-none'
-  if (edge) return `${base} bg-clay font-semibold text-linen`
+  if (edge || role === 'active') return `${base} bg-clay font-semibold text-linen`
+  if (role === 'other') return `${base} border border-clay font-semibold text-wood`
+  if (!selectable) return `${base} font-medium text-wood/30`
   if (visual === 'available' || visual === 'open') return `${base} font-semibold text-wood`
   if (visual === 'booked') return `${base} font-semibold text-clay/75 line-through decoration-clay decoration-2`
   if (visual === 'past') return `${base} font-medium text-wood/30`
