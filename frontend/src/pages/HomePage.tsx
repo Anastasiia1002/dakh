@@ -7,6 +7,7 @@ import { RoomCard } from '../components/RoomCard'
 import { categoryBase, categoryLabel, type AccommodationCategory } from '../lib/catalog/categories'
 import { useAccommodationList } from '../lib/catalog/useAccommodations'
 import { images, site } from '../data/catalog'
+import { PAGE_SHELL } from '../lib/layout'
 import { siteBtnOnPhoto, siteBtnPrimary, siteLink } from '../lib/siteChrome'
 
 const bookingEnabled = import.meta.env?.VITE_BOOKING_ENABLED === 'true'
@@ -24,7 +25,7 @@ export function HomePage() {
           className="absolute inset-0 h-full w-full"
         />
         <div className="absolute inset-0 bg-wood/30" />
-        <div className="relative flex min-h-[92vh] flex-col items-center justify-center px-6 pt-24 text-center">
+        <div className={`relative flex min-h-[92vh] flex-col items-center justify-center pt-24 text-center ${PAGE_SHELL}`}>
           <p className="kicker text-linen/80">DAKH · Мигове</p>
           <h1 className="-rotate-1 font-display text-5xl leading-[1.05] text-linen md:text-7xl">
             «Вище даху тільки небо»
@@ -48,8 +49,8 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="relative mx-auto grid max-w-6xl items-start gap-12 px-6 py-28 md:grid-cols-2">
-        <Spot className="absolute -left-16 top-10 h-40 w-64 text-beige/80" />
+      <section className={`relative grid items-start gap-12 py-16 md:grid-cols-2 md:py-28 ${PAGE_SHELL}`}>
+        <Spot className="pointer-events-none absolute left-0 top-6 -z-10 h-32 w-48 text-beige/80" />
         <div className="relative min-w-0 md:pt-8">
           <p className="kicker text-clay">Буковина на смак і дотик</p>
           <h2 className="mt-3 font-display text-4xl leading-[1.15] text-clay md:text-5xl">
@@ -82,7 +83,7 @@ export function HomePage() {
           sizes="100vw"
         />
         <div className="absolute inset-0 bg-wood/35" />
-        <div className="relative flex min-h-[70vh] flex-col items-start justify-end gap-6 px-6 py-20 md:px-16">
+        <div className={`relative flex min-h-[70vh] flex-col items-start justify-end gap-6 py-20 ${PAGE_SHELL}`}>
           <p className="kicker text-linen/80">Ресторан</p>
           <h2 className="-rotate-1 font-display text-5xl text-linen md:text-6xl">«Тут смакують.»</h2>
           <a
@@ -106,7 +107,7 @@ function HomeCatalog({ category, empty }: { category: AccommodationCategory; emp
   const title = categoryLabel(category)
 
   return (
-    <section className="mx-auto max-w-6xl px-6 pb-24">
+    <section className={`pb-24 ${PAGE_SHELL}`}>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <h2 className="max-w-xl font-display text-4xl leading-tight text-wood">{title}</h2>
         <Link

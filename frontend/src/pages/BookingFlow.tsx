@@ -13,7 +13,7 @@ import { ServiceOptions } from '../components/booking/ServiceOptions'
 import { Photo } from '../components/Photo'
 import { emptyDraft, type BookingDraft } from '../lib/booking'
 import { acceptanceForAttempt, offerBlocksConfirmation, storedOfferAcceptance } from '../lib/offerConsent'
-import { OFFER_CONSENT_MESSAGE, PUBLIC_OFFER_DOCUMENT, publicOfferPublished } from '../lib/publicOffer'
+import { OFFER_CONSENT_MESSAGE, OFFER_CONSENT_RESUME, PUBLIC_OFFER_DOCUMENT, publicOfferPublished } from '../lib/publicOffer'
 import { formatMoneyAmount } from '../lib/format'
 import { formatBookingPhone } from '../lib/phone'
 import { BookingSteps, WizardNav } from '../components/booking/BookingSteps'
@@ -335,10 +335,18 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
     wizard,
   ])
 
+  const offerGate = useRef({ required: offerRequired, accepted: offerAccepted })
+  offerGate.current = { required: offerRequired, accepted: offerAccepted }
   useEffect(() => {
-    if (checkout.step === 'verify' || checkout.step === 'confirming' || checkout.step === 'price_changed') {
-      setWizard('confirm')
+    const session =
+      checkout.step === 'verify' || checkout.step === 'confirming' || checkout.step === 'price_changed'
+    if (!session) return
+    if (offerGate.current.required && !offerGate.current.accepted && checkout.step !== 'confirming') {
+      setWizard('contacts')
+      setOfferError(OFFER_CONSENT_RESUME)
+      return
     }
+    setWizard('confirm')
   }, [checkout.step])
 
   const guest = useMemo(
@@ -558,6 +566,17 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
       setSubmitArmed(false)
       return
     }
+    if (offerBlocksConfirmation(offerRequired, offerAccepted)) {
+      setOfferError(OFFER_CONSENT_MESSAGE)
+      setSubmitArmed(false)
+      setWizard('contacts')
+      return
+    }
+    if (checkout.intent && (checkout.step === 'verify' || checkout.step === 'price_changed')) {
+      setSubmitArmed(false)
+      setWizard('confirm')
+      return
+    }
     if (!canSubmit) {
       if (search.quoteStatus === 'loading' || search.availabilityStatus === 'loading' || !quoteReady) {
         setSubmitArmed(true)
@@ -646,6 +665,7 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
       return
     }
     if (wizard === 'extras') {
+      setExtrasSkipped(Object.keys(serviceQuantities).length === 0)
       setWizard('contacts')
       return
     }
@@ -860,23 +880,7 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
                 setExtrasSkipped(false)
               }}
             />
-            <div className="mt-4 flex flex-wrap gap-3">
-              <button
-                type="button"
-                className={bookingBtnGhost}
-                onClick={() => {
-                  if (checkout.step !== 'collect' && checkout.step !== 'confirmed') {
-                    checkout.resetToCollect()
-                    setOtpCode('')
-                  }
-                  setExtrasSkipped(true)
-                  setServicesByUnit((current) => setServicesForUnit(current, draft.roomTypeId, {}))
-                  setWizard('contacts')
-                }}
-              >
-                Пропустити послуги
-              </button>
-            </div>
+            <p className="mt-4 text-sm text-wood/70">Додаткові послуги можна не обирати.</p>
             <WizardNav onBack={goBack} onNext={goNext} nextLabel="Далі" />
             </>
           ) : null}
@@ -913,6 +917,39 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
                 {checkout.error}
               </p>
             ) : null}
+            {offerRequired ? (
+              <div className="mt-8">
+                <OfferConsentField
+                  accepted={offerAccepted}
+                  error={offerError}
+                  onAccepted={(accepted) => {
+                    setOfferAccepted(accepted)
+                    if (accepted) setOfferError('')
+                  }}
+                  onOpenOffer={() =>
+                    writeBookingDraft({
+                      attemptId,
+                      step: 'contacts',
+                      offerAcceptance: storedOfferAcceptance({
+                        required: offerRequired,
+                        accepted: offerAccepted,
+                        attemptId,
+                        offerVersion: PUBLIC_OFFER_DOCUMENT.version,
+                      }),
+                      pending: checkout.intent
+                        ? {
+                            intentId: checkout.intent.intentId,
+                            emailMasked: checkout.intent.emailMasked,
+                            expiresAt: checkout.intent.expiresAt,
+                            cooldownUntil: checkout.cooldownUntil,
+                            otpExpiresAt: checkout.otp?.otpExpiresAt ?? '',
+                          }
+                        : null,
+                    })
+                  }
+                />
+              </div>
+            ) : null}
             <p className="mt-8 text-sm text-wood/70">Надішлемо код на вашу пошту для підтвердження бронювання.</p>
             <button
               type="submit"
@@ -941,37 +978,6 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
 
           {codeStep ? (
             <div className="space-y-8">
-              {offerRequired && (checkout.step === 'verify' || checkout.step === 'confirming' || checkout.step === 'price_changed') ? (
-                <OfferConsentField
-                  accepted={offerAccepted}
-                  error={offerError}
-                  onAccepted={(accepted) => {
-                    setOfferAccepted(accepted)
-                    if (accepted) setOfferError('')
-                  }}
-                  onOpenOffer={() =>
-                    writeBookingDraft({
-                      attemptId,
-                      step: 'confirm',
-                      offerAcceptance: storedOfferAcceptance({
-                        required: offerRequired,
-                        accepted: offerAccepted,
-                        attemptId,
-                        offerVersion: PUBLIC_OFFER_DOCUMENT.version,
-                      }),
-                      pending: checkout.intent
-                        ? {
-                            intentId: checkout.intent.intentId,
-                            emailMasked: checkout.intent.emailMasked,
-                            expiresAt: checkout.intent.expiresAt,
-                            cooldownUntil: checkout.cooldownUntil,
-                            otpExpiresAt: checkout.otp?.otpExpiresAt ?? '',
-                          }
-                        : null,
-                    })
-                  }
-                />
-              ) : null}
               {checkout.step === 'price_changed' && checkout.pendingQuote ? (
                 <PriceChangePanel
                   previousTotal={search.quote?.totalAmount}
@@ -980,7 +986,8 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
                   error={checkout.error || offerError}
                   onAccept={() => {
                     if (offerBlocksConfirmation(offerRequired, offerAccepted)) {
-                      setOfferError(OFFER_CONSENT_MESSAGE)
+                      setOfferError(OFFER_CONSENT_RESUME)
+                      setWizard('contacts')
                       return
                     }
                     checkout.acceptChangedPrice(guest)
@@ -1005,7 +1012,8 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
                   onCode={setOtpCode}
                   onConfirm={() => {
                     if (offerBlocksConfirmation(offerRequired, offerAccepted)) {
-                      setOfferError(OFFER_CONSENT_MESSAGE)
+                      setOfferError(OFFER_CONSENT_RESUME)
+                      setWizard('contacts')
                       return
                     }
                     checkout.confirmCode(otpCode)
@@ -1096,8 +1104,8 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
                   ? labelForRoom(search.selectedRoom)
                   : requestedRoomLabel || 'Оберіть помешкання'}
               </p>
-              {wizard === 'contacts' && submitBlockReason ? (
-                <p className="text-xs leading-snug text-wood/70">{submitBlockReason}</p>
+              {wizard === 'contacts' && (offerError || submitBlockReason) ? (
+                <p className="text-xs leading-snug text-wood/70">{offerError || submitBlockReason}</p>
               ) : displayQuote && !roomRejected && !checkingIdentity ? (
                 <p className="text-sm tabular-nums text-wood/70">{formatMoneyAmount(displayQuote.totalAmount)}</p>
               ) : null}

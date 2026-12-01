@@ -1,5 +1,6 @@
 import { site } from '../data/catalog'
 import { instagramProfileEmbedSrc } from '../lib/siteSocials'
+import { PAGE_SHELL } from '../lib/layout'
 import { siteLink } from '../lib/siteChrome'
 import { LocationMap } from './LocationMap'
 
@@ -11,7 +12,7 @@ export function VisitSection() {
 
   return (
     <section className="border-t border-wood/10" aria-labelledby="visit-heading">
-      <div className="mx-auto grid max-w-6xl items-start gap-16 px-6 py-28 lg:grid-cols-2">
+      <div className={`grid items-start gap-12 py-16 lg:grid-cols-2 lg:gap-16 lg:py-28 ${PAGE_SHELL}`}>
         <div>
           <p className="kicker text-clay">{site.city}</p>
           <h2 id="visit-heading" className="mt-3 font-display text-4xl leading-tight">

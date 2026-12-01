@@ -7,6 +7,7 @@ import { DakhLogo } from './BrandMarks'
 import { PublicOfferLink } from './PublicOfferLink'
 import { QuickActions } from './QuickActions'
 import { PAGE_SHELL } from '../lib/layout'
+import { PhoneIcon } from './ContactChannelIcon'
 import { siteBtnPrimary } from '../lib/siteChrome'
 import { normalizePublicPath } from '../lib/seo'
 
@@ -22,8 +23,8 @@ const headerNav = [
 
 const footerNav = [...headerNav, { to: '/moie-bronyuvannya', label: 'Моє бронювання' }]
 
-const headerAction =
-  'inline-flex min-h-11 items-center justify-center rounded-full px-5 text-[0.95rem] font-medium'
+const headerPhone =
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-clay px-5 text-[0.95rem] font-medium text-linen shadow-[0_10px_22px_rgba(178,95,56,0.28)] transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wood motion-reduce:transition-none'
 
 function HeaderActions({
   className = '',
@@ -36,9 +37,10 @@ function HeaderActions({
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
       <a
         href={site.phoneHrefs[0]}
-        className={`${headerAction} border border-current`}
+        className={headerPhone}
         aria-label={`Подзвонити ${site.phones[0]}`}
       >
+        <PhoneIcon className="size-4" />
         Подзвонити
       </a>
       {bookingEnabled ? (
@@ -176,7 +178,7 @@ export function Layout() {
                 {item.label}
               </NavLink>
             ))}
-            <HeaderActions className="mt-4" onNavigate={() => setOpen(false)} />
+            <HeaderActions className="mt-4 w-full flex-col items-stretch [&_a]:w-full" onNavigate={() => setOpen(false)} />
           </div>
         ) : null}
       </header>
@@ -189,7 +191,7 @@ export function Layout() {
       <QuickActions />
 
       <footer className="relative mt-24 overflow-hidden border-t border-wood/10 bg-beige">
-        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 md:grid-cols-3">
+        <div className={`${PAGE_SHELL} grid gap-12 py-16 md:grid-cols-3`}>
           <div>
             <DakhLogo />
             <p className="mt-6 max-w-xs text-sm leading-relaxed text-wood/80">
@@ -231,7 +233,7 @@ export function Layout() {
             </a>
           </div>
         </div>
-        <div className="mx-auto flex max-w-6xl justify-between gap-4 border-t border-wood/10 px-6 py-5 text-[0.72rem] text-wood/55">
+        <div className={`${PAGE_SHELL} flex justify-between gap-4 border-t border-wood/10 py-5 text-[0.72rem] text-wood/55`}>
           <span>© {new Date().getFullYear()} DAKH. Усі права захищені.</span>
           <span>
             Заїзд {site.checkIn} · виїзд {site.checkOut}

@@ -18,6 +18,7 @@ import {
 } from '../lib/contactForm'
 import { formatUaMobile, uaMobileError } from '../lib/phone'
 import { resolvePublicApiBaseUrl } from '../lib/publicBooking/config'
+import { PAGE_SHELL } from '../lib/layout'
 import { siteBtnPrimary, siteField, siteLabel, sitePanel } from '../lib/siteChrome'
 
 const bookingEnabled = import.meta.env?.VITE_BOOKING_ENABLED === 'true'
@@ -175,7 +176,7 @@ export function ContactPage() {
   }
 
   return (
-    <article className="mx-auto max-w-5xl px-6 pb-24 pt-28 md:pt-32">
+    <article className={`pb-24 pt-28 md:pt-32 ${PAGE_SHELL}`}>
       <header className="max-w-2xl">
         <p className="kicker text-clay">Контакти</p>
         <h1 className="mt-3 font-display text-5xl leading-[1.08] text-clay md:text-6xl">Як з нами зв’язатися</h1>
