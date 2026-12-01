@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import {
   canUseAsCheckIn,
   canUseAsCheckOut,
@@ -14,7 +14,8 @@ import {
   type CalendarLoadStatus,
   type DayVisual,
 } from '../lib/publicBooking/calendar'
-import { calendarPopoverWidth, calendarUsesTwoMonths } from '../lib/publicBooking/roomIdentity'
+import { calendarPopoverWidth, calendarUsesTwoMonths, compactCalendarFrame } from '../lib/publicBooking/roomIdentity'
+import { siteCard, siteField, siteLabel } from '../lib/siteChrome'
 import { guestPanelFrame } from '../lib/publicBooking/guestPanel'
 import { MAX_GUESTS, type PublicCalendarDay } from '../lib/publicBooking/types'
 import { adultCountLabel, childCountLabel, guestCountLabel } from '../lib/ukrainian'
@@ -30,6 +31,42 @@ import {
 } from '../lib/format'
 
 type Panel = 'dates' | 'guests' | null
+
+function wideCalendarFrame(
+  rect: { top: number; bottom: number; left: number; right: number; width: number },
+  vw: number,
+  vh: number,
+  align: 'start' | 'end',
+) {
+  const margin = 12
+  const widthWanted = calendarPopoverWidth(vw, rect.width, align)
+  let width = widthWanted
+  let left = align === 'end' ? rect.right - width : rect.left
+  if (left + width > vw - margin) left = vw - margin - width
+  if (left < margin) left = margin
+  width = Math.min(width, vw - margin - left)
+  const ideal = Math.min(480, vh - margin * 2)
+  const below = vh - rect.bottom - margin
+  const above = rect.top - margin
+  let top
+  let maxHeight
+  if (below >= Math.min(ideal, 480)) {
+    maxHeight = Math.min(ideal, below)
+    top = rect.bottom + margin
+  } else if (above >= Math.min(ideal, 480)) {
+    maxHeight = Math.min(ideal, above)
+    top = Math.max(margin, rect.top - margin - maxHeight)
+  } else {
+    maxHeight = ideal
+    top = Math.min(Math.max(margin, rect.bottom + margin), vh - margin - maxHeight)
+  }
+  return {
+    top: Math.round(top),
+    left: Math.round(left),
+    width: Math.round(width),
+    maxHeight: Math.round(maxHeight),
+  }
+}
 
 type Props = {
   checkIn: string
@@ -50,6 +87,8 @@ type Props = {
   onVisibleRange?: (range: { from: string; to: string }) => void
   /** Room-page card anchors the popover to its right edge so it can grow left. */
   align?: 'start' | 'end'
+  /** Listing search keeps yesterday's separate fields and a compact calendar. */
+  variant?: 'bar' | 'fields'
   blockedCheckIns?: ReadonlySet<string>
   blockedRanges?: ReadonlySet<string>
   notice?: string
@@ -75,6 +114,7 @@ export function BookingCalendar({
   live,
   onVisibleRange,
   align = 'start',
+  variant = 'bar',
   blockedCheckIns,
   blockedRanges,
   notice = '',
@@ -87,6 +127,9 @@ export function BookingCalendar({
   const root = useRef<HTMLDivElement>(null)
   const [panel, setPanel] = useState<Panel>(null)
   const guestButton = useRef<HTMLButtonElement>(null)
+  const checkInButton = useRef<HTMLButtonElement>(null)
+  const checkOutButton = useRef<HTMLButtonElement>(null)
+  const [dateAnchor, setDateAnchor] = useState<'in' | 'out'>('in')
   const [place, setPlace] = useState<{ top: number; left: number; width: number; maxHeight: number } | null>(null)
   const [guestPlace, setGuestPlace] = useState<{ top: number; left: number; width: number; maxHeight: number } | null>(null)
   const [hover, setHover] = useState('')
@@ -148,39 +191,20 @@ export function BookingCalendar({
   useLayoutEffect(() => {
     if (panel !== 'dates') return
     function updatePlace() {
-      const el = root.current
+      const field = variant === 'fields'
+        ? (dateAnchor === 'out' ? checkOutButton.current : checkInButton.current)
+        : null
+      const el = field ?? root.current
       if (!el) return
       const rect = el.getBoundingClientRect()
-      const margin = 12
       const vw = window.innerWidth
-      const widthWanted = calendarPopoverWidth(vw, rect.width, align)
-      let width = widthWanted
-      let left = align === 'end' ? rect.right - width : rect.left
-      if (left + width > vw - margin) left = vw - margin - width
-      if (left < margin) left = margin
-      width = Math.min(width, vw - margin - left)
       const vh = window.innerHeight
-      const ideal = Math.min(480, vh - margin * 2)
-      const below = vh - rect.bottom - margin
-      const above = rect.top - margin
-      let top
-      let maxHeight
-      if (below >= Math.min(ideal, 480)) {
-        maxHeight = Math.min(ideal, below)
-        top = rect.bottom + margin
-      } else if (above >= Math.min(ideal, 480)) {
-        maxHeight = Math.min(ideal, above)
-        top = Math.max(margin, rect.top - margin - maxHeight)
-      } else {
-        maxHeight = ideal
-        top = Math.min(Math.max(margin, rect.bottom + margin), vh - margin - maxHeight)
-      }
-      const next = {
-        top: Math.round(top),
-        left: Math.round(left),
-        width: Math.round(width),
-        maxHeight: Math.round(maxHeight),
-      }
+      const next = variant === 'fields'
+        ? compactCalendarFrame(
+            { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right },
+            { width: vw, height: vh },
+          )
+        : wideCalendarFrame(rect, vw, vh, align)
       setPlace((current) =>
         current &&
         current.top === next.top &&
@@ -198,7 +222,7 @@ export function BookingCalendar({
       window.removeEventListener('resize', updatePlace)
       window.removeEventListener('scroll', updatePlace, true)
     }
-  }, [panel, align])
+  }, [panel, align, variant, dateAnchor])
 
   useLayoutEffect(() => {
     if (panel !== 'guests') return
@@ -273,8 +297,48 @@ export function BookingCalendar({
     return iso >= checkIn && iso < end
   }
 
+  function openDates(which: 'in' | 'out') {
+    setDateAnchor(which)
+    setPanel((current) => (current === 'dates' && dateAnchor === which ? null : 'dates'))
+  }
+
+  const adultCap = Math.max(1, Math.min(maxAdults ?? MAX_GUESTS, MAX_GUESTS - kids))
+  const childCap = Math.max(0, MAX_GUESTS - Math.min(adults, maxAdults ?? adults))
+
   return (
     <div ref={root} className="@container relative">
+      {variant === 'fields' ? (
+        <div className={`${siteCard} grid grid-cols-2 gap-3 p-4 md:p-5 lg:grid-cols-4`}>
+          <DateField
+            buttonRef={checkInButton}
+            label="Заїзд"
+            value={checkIn}
+            expanded={panel === 'dates'}
+            onClick={() => openDates('in')}
+          />
+          <DateField
+            buttonRef={checkOutButton}
+            label="Виїзд"
+            value={checkOut}
+            expanded={panel === 'dates'}
+            onClick={() => openDates('out')}
+          />
+          <CountField
+            label="Дорослі"
+            value={adults}
+            min={1}
+            max={adultCap}
+            onChange={(value) => onChange({ adults: value })}
+          />
+          <CountField
+            label="Діти"
+            value={kids}
+            min={0}
+            max={childCap}
+            onChange={(value) => onChange({ children: value })}
+          />
+        </div>
+      ) : (
       <div className="grid overflow-hidden rounded-[1.6rem] border border-[#c4a35a] bg-linen @min-[20rem]:grid-cols-2">
         <button
           type="button"
@@ -307,6 +371,7 @@ export function BookingCalendar({
           <PersonIcon />
         </button>
       </div>
+      )}
       {notice ? (
         <p className="mt-3 text-sm text-clay" role="alert">
           {notice}
@@ -316,7 +381,7 @@ export function BookingCalendar({
       {panel === 'dates' && place ? (
       <div
         data-calendar
-        className="fixed z-50 max-w-[calc(100vw-1.5rem)] overflow-x-hidden overflow-y-auto overscroll-contain border border-wood/10 bg-linen p-3 shadow-[0_16px_40px_rgba(91,56,43,0.12)] sm:p-5"
+        className={`fixed z-50 max-w-[calc(100vw-1.5rem)] overflow-x-hidden overflow-y-auto overscroll-contain border border-wood/10 bg-linen shadow-[0_16px_40px_rgba(91,56,43,0.12)] ${variant === 'fields' ? 'rounded-2xl p-3' : 'p-3 sm:p-5'}`}
         style={{ top: place.top, left: place.left, width: place.width, maxHeight: place.maxHeight }}
       >
           <div className={`grid gap-x-10 gap-y-8 ${calendarUsesTwoMonths(place.width) ? 'grid-cols-2' : 'grid-cols-1'}`}>
@@ -336,6 +401,7 @@ export function BookingCalendar({
               tabIso={focusIso || checkIn}
               fallbackTab
               onSelect={selectDay}
+              dense={variant === 'fields'}
               showPrev
               showNext
               narrowNextOnly={calendarUsesTwoMonths(place.width)}
@@ -359,6 +425,7 @@ export function BookingCalendar({
               onFocusDate={setFocusIso}
               tabIso={focusIso || checkIn}
               onSelect={selectDay}
+              dense={variant === 'fields'}
               showPrev={false}
               showNext
               canGoBack={canGoBack}
@@ -380,7 +447,7 @@ export function BookingCalendar({
               {loading ? ' Перевіряємо наявність…' : ''}
             </p>
           )}
-          <p className="mt-1 text-sm text-wood/70">{dateLabel}</p>
+          {variant === 'fields' ? null : <p className="mt-1 text-sm text-wood/70">{dateLabel}</p>}
       </div>
       ) : null}
 
@@ -455,6 +522,7 @@ function MonthGrid({
   tabIso,
   fallbackTab = false,
   onSelect,
+  dense = false,
   showPrev,
   showNext,
   narrowNextOnly = false,
@@ -478,6 +546,7 @@ function MonthGrid({
   tabIso: string
   fallbackTab?: boolean
   onSelect: (iso: string) => void
+  dense?: boolean
   showPrev: boolean
   showNext: boolean
   narrowNextOnly?: boolean
@@ -491,7 +560,7 @@ function MonthGrid({
 
   return (
     <div className={`min-w-0 ${className}`}>
-      <div className="mb-4 flex items-center justify-between gap-3">
+      <div className={`${dense ? 'mb-2' : 'mb-4'} flex items-center justify-between gap-3`}>
         {showPrev ? (
           <button
             type="button"
@@ -523,12 +592,12 @@ function MonthGrid({
       </div>
       <div className="grid grid-cols-7 text-center">
         {weekdaysMon.map((day) => (
-          <span key={day} className="pb-2 text-[0.65rem] uppercase tracking-[0.08em] text-wood/40">
+          <span key={day} className={`${dense ? 'pb-1' : 'pb-2'} text-[0.65rem] uppercase tracking-[0.08em] text-wood/40`}>
             {day}
           </span>
         ))}
         {cells.map((iso, index) => {
-          if (!iso) return <span key={`empty-${index}`} className="aspect-square" />
+          if (!iso) return <span key={`empty-${index}`} className={dense ? 'h-10' : 'aspect-square'} />
           const visual: DayVisual | 'open' = live
             ? dayVisual(live.status, live.hotelToday, live.days, iso)
             : iso < todayIso()
@@ -590,7 +659,7 @@ function MonthGrid({
                 event.preventDefault()
                 moveCalendarFocus(event.currentTarget, step)
               }}
-              className={`relative aspect-square min-w-0 touch-manipulation focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay ${selectable ? '' : 'cursor-not-allowed'}`}
+              className={`relative min-w-0 touch-manipulation focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay ${dense ? 'h-10' : 'aspect-square'} ${selectable ? '' : 'cursor-not-allowed'}`}
             >
               {showBar ? (
                 <span
@@ -735,6 +804,75 @@ function CalendarLegend({
         {loadingQuote && status === 'ready' ? ' Уточнюємо ціну…' : ''}
       </p>
     </div>
+  )
+}
+
+function fieldDate(iso: string) {
+  const [year, month, day] = iso.split('-')
+  return `${day}.${month}.${year}`
+}
+
+function DateField({
+  buttonRef,
+  label,
+  value,
+  expanded,
+  onClick,
+}: {
+  buttonRef: RefObject<HTMLButtonElement | null>
+  label: string
+  value: string
+  expanded: boolean
+  onClick: () => void
+}) {
+  return (
+    <label className="text-sm">
+      <span className={`mb-1 block ${siteLabel}`}>{label}</span>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={expanded}
+        aria-haspopup="dialog"
+        onClick={onClick}
+        className={`${siteField} flex items-center justify-between gap-3 text-left`}
+      >
+        <span className={value ? '' : 'text-wood/35'}>{value ? fieldDate(value) : 'дд.мм.рррр'}</span>
+        <CalendarIcon />
+      </button>
+    </label>
+  )
+}
+
+function CountField({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string
+  value: number
+  min: number
+  max: number
+  onChange: (value: number) => void
+}) {
+  return (
+    <label className="text-sm">
+      <span className={`mb-1 block ${siteLabel}`}>{label}</span>
+      <input
+        type="number"
+        inputMode="numeric"
+        min={min}
+        max={max}
+        value={value}
+        onChange={(event) => {
+          const parsed = Number(event.target.value)
+          if (!Number.isInteger(parsed)) return
+          onChange(Math.min(max, Math.max(min, parsed)))
+        }}
+        className={`${siteField} [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`}
+      />
+    </label>
   )
 }
 
