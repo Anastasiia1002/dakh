@@ -1,4 +1,5 @@
 import { Photo } from '../components/Photo'
+import { PublicOfferReference } from '../components/PublicOfferLink'
 import { featuredDishes, images, site } from '../data/catalog'
 import { siteLink } from '../lib/siteChrome'
 
@@ -16,6 +17,7 @@ export function RestaurantPage() {
             Сучасна інтерпретація карпатських страв. Чесні продукти, повага до традицій —
             без етнографічної надмірності. Сьогодні пахне хлібом і спокоєм.
           </p>
+          <PublicOfferReference className="mt-6 text-sm leading-relaxed" />
           <a
             href={site.restaurantOrder}
             target="_blank"

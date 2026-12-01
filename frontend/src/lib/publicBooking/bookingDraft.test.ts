@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { acceptanceForAttempt } from '../offerConsent'
 import {
   BOOKING_DRAFT_KEY,
   parseVersionedDraft,
@@ -185,6 +186,11 @@ describe('versioned booking draft', () => {
           cooldownUntil: Date.now() + 30_000,
           otpExpiresAt: '2099-01-01T00:10:00.000Z',
         },
+        offerAcceptance: {
+          attemptId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+          offerVersion: '2026-01',
+          accepted: true,
+        },
         servicesByUnit: { [unitA]: { [serviceA]: 2 } },
       })
       sessionStorage.setItem(
@@ -219,10 +225,38 @@ describe('versioned booking draft', () => {
       assert.equal(draft?.email, '')
       assert.equal(draft?.comment, '')
       assert.equal(draft?.pending, null)
+      assert.equal(draft?.offerAcceptance, null)
+      assert.equal(acceptanceForAttempt(draft?.offerAcceptance, draft?.attemptId ?? '', '2026-01'), false)
       assert.equal(draft?.roomTypeId, unitB)
       assert.equal(draft?.services[serviceB], 1)
       assert.equal(draft?.servicesByUnit[unitA], undefined)
       assert.equal(sessionStorage.getItem('dakh-booking-intent'), null)
+      const resumedAttempt = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+      writeBookingDraft({
+        attemptId: resumedAttempt,
+        email: 'guest@example.test',
+        step: 'confirm',
+        pending: {
+          intentId: 'intent-live',
+          emailMasked: 'g***@example.test',
+          expiresAt: '2099-01-01T00:00:00.000Z',
+          cooldownUntil: 0,
+          otpExpiresAt: '2099-01-01T00:10:00.000Z',
+        },
+        offerAcceptance: { attemptId: resumedAttempt, offerVersion: '2026-01', accepted: true },
+      })
+      const resumed = readBookingDraft()
+      assert.equal(resumed?.step, 'confirm')
+      assert.equal(resumed?.email, 'guest@example.test')
+      assert.equal(resumed?.pending?.intentId, 'intent-live')
+      assert.equal(resumed?.pending?.otpExpiresAt, '2099-01-01T00:10:00.000Z')
+      assert.equal(acceptanceForAttempt(resumed?.offerAcceptance, resumedAttempt, '2026-01'), true)
+      assert.equal(acceptanceForAttempt(resumed?.offerAcceptance, resumedAttempt, '2026-02'), false)
+      writeBookingDraft({ attemptId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd' })
+      const switched = readBookingDraft()
+      assert.equal(switched?.pending?.intentId, 'intent-live')
+      assert.equal(switched?.offerAcceptance, null)
+      assert.equal(acceptanceForAttempt(switched?.offerAcceptance, 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', '2026-01'), false)
     } finally {
       if (previous === undefined) delete (globalThis as { window?: unknown }).window
       else Object.defineProperty(globalThis, 'window', { configurable: true, value: previous })

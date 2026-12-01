@@ -26,7 +26,7 @@ export function AboutPage() {
       </section>
       <div className="mx-auto max-w-6xl px-6 pb-24 pt-12">
       <p className="max-w-2xl leading-relaxed">
-        DAKH — готель і ресторан у Мигові: дах над головою, стіл унизу, ліс за хвірткою.
+        DAKH — простір для відпочинку і ресторан у Мигові: дах над головою, стіл у ресторані, ліс за хвірткою.
         Ми не доводимо словами — показуємо атмосферою. Якщо фраза звучить як реклама, ми її
         викреслюємо.
       </p>
@@ -56,12 +56,12 @@ export function AboutPage() {
         <div>
           <h2 className="font-display text-3xl text-clay">DAKH</h2>
           <p className="mt-4 text-sm leading-relaxed text-wood/75">
-            Ресторан — серце смаку. Гуцульське, локальне, сезонне. Стіл на сайті не
+            Ресторан — серце смаку. Буковинське, локальне, сезонне. Стіл на сайті не
             бронюємо: зателефонуйте або зайдіть, як зайдете.
           </p>
         </div>
         <div>
-          <h2 className="font-display text-3xl">Готель</h2>
+          <h2 className="font-display text-3xl">Простір для відпочинку</h2>
           <p className="mt-4 text-sm leading-relaxed text-wood/75">
             {site.city}, {site.region}. Номери для тих, хто їде не «кудись», а заради
             тиші, світла на дереві й вечері, після якої хочеться помовчати.

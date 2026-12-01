@@ -323,6 +323,10 @@ describe('catalog screens', () => {
     assert.match(html, /Будиночки/)
     assert.match(html, /href="\/menu"/)
     assert.match(html, /Ресторан/)
+    assert.match(html, /Буковинське, локальне, сезонне/)
+    assert.match(html, /простір для відпочинку/)
+    assert.match(html, /стіл у ресторані/)
+    assert.doesNotMatch(html, /унизу|внизу|Унизу|Внизу|Гуцул|готел/i)
     assert.doesNotMatch(html, /unsplash|photo-1441974231531|grayscale/)
   })
 

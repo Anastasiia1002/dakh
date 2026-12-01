@@ -309,7 +309,7 @@ export class PublicBookingClient {
         new PublicApiError({
           statusCode: 404,
           error: 'HOTEL_NOT_FOUND',
-          message: 'Готель недоступний для бронювання.',
+          message: 'DAKH зараз недоступний для бронювання.',
         }),
       )
     }

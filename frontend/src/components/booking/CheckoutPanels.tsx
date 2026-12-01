@@ -725,7 +725,7 @@ export function GuestFields({
             </span>
           ) : (
             <span className="mt-2 block text-[0.72rem] font-normal normal-case tracking-normal text-wood/45">
-              Необов’язково. До 1000 символів. Побачить адміністратор готелю.
+              Необов’язково. До 1000 символів. Побачить адміністратор DAKH.
             </span>
           )}
         </label>

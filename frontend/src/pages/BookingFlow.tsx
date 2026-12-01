@@ -8,9 +8,12 @@ import {
   PriceChangePanel,
   RoomOptions,
 } from '../components/booking/CheckoutPanels'
+import { OfferConsentField } from '../components/booking/OfferConsentField'
 import { ServiceOptions } from '../components/booking/ServiceOptions'
 import { Photo } from '../components/Photo'
 import { emptyDraft, type BookingDraft } from '../lib/booking'
+import { acceptanceForAttempt, offerBlocksConfirmation, storedOfferAcceptance } from '../lib/offerConsent'
+import { OFFER_CONSENT_MESSAGE, PUBLIC_OFFER_DOCUMENT, publicOfferPublished } from '../lib/publicOffer'
 import { formatMoneyAmount } from '../lib/format'
 import { formatBookingPhone } from '../lib/phone'
 import { BookingSteps, WizardNav } from '../components/booking/BookingSteps'
@@ -148,6 +151,11 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
   })
   const [extrasSkipped, setExtrasSkipped] = useState(() => (resumeSameAttempt ? storedDraft?.extrasSkipped === true : false))
   const [guestErr, setGuestErr] = useState<GuestFieldErrors>({})
+  const offerRequired = publicOfferPublished()
+  const [offerAccepted, setOfferAccepted] = useState(
+    () => offerRequired && acceptanceForAttempt(storedDraft?.offerAcceptance, attemptId, PUBLIC_OFFER_DOCUMENT.version),
+  )
+  const [offerError, setOfferError] = useState('')
   const [otpCode, setOtpCode] = useState('')
   const [now, setNow] = useState(() => Date.now())
   const guestCount = guestCountOf(draft.adults, draft.children)
@@ -286,6 +294,12 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
       phone: draft.phone,
       email: draft.email,
       comment: draft.comment,
+      offerAcceptance: storedOfferAcceptance({
+        required: offerRequired,
+        accepted: offerAccepted,
+        attemptId,
+        offerVersion: PUBLIC_OFFER_DOCUMENT.version,
+      }),
       pending: checkout.intent
         ? {
             intentId: checkout.intent.intentId,
@@ -301,6 +315,8 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
     checkout.cooldownUntil,
     checkout.intent,
     checkout.otp?.otpExpiresAt,
+    offerAccepted,
+    offerRequired,
     draft.adults,
     draft.checkIn,
     draft.checkOut,
@@ -695,12 +711,12 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
     <section className={hideIntro ? 'contents' : 'space-y-7'}>
       {hideIntro ? null : (
         <header className="max-w-xl">
-          <p className="text-sm font-medium tracking-[0.14em] uppercase text-clay/90">Готель DAKH</p>
+          <p className="text-sm font-medium tracking-[0.14em] uppercase text-clay/90">Простір для відпочинку</p>
           <h1 className="mt-1 font-display text-[2.35rem] leading-[1.08] text-clay sm:text-[2.7rem]">Бронювання</h1>
           {!bookingEnabled ? (
             <p className="mt-4 max-w-xl text-sm text-wood/70">{BOOKING_DISABLED_COPY}</p>
           ) : (
-            <p className="mt-2 text-[0.95rem] text-wood/60">Кілька коротких кроків — і заявка вже в готелі.</p>
+            <p className="mt-2 text-[0.95rem] text-wood/60">Кілька коротких кроків — і заявка вже у просторі для відпочинку.</p>
           )}
         </header>
       )}
@@ -925,13 +941,50 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
 
           {codeStep ? (
             <div className="space-y-8">
+              {offerRequired && (checkout.step === 'verify' || checkout.step === 'confirming' || checkout.step === 'price_changed') ? (
+                <OfferConsentField
+                  accepted={offerAccepted}
+                  error={offerError}
+                  onAccepted={(accepted) => {
+                    setOfferAccepted(accepted)
+                    if (accepted) setOfferError('')
+                  }}
+                  onOpenOffer={() =>
+                    writeBookingDraft({
+                      attemptId,
+                      step: 'confirm',
+                      offerAcceptance: storedOfferAcceptance({
+                        required: offerRequired,
+                        accepted: offerAccepted,
+                        attemptId,
+                        offerVersion: PUBLIC_OFFER_DOCUMENT.version,
+                      }),
+                      pending: checkout.intent
+                        ? {
+                            intentId: checkout.intent.intentId,
+                            emailMasked: checkout.intent.emailMasked,
+                            expiresAt: checkout.intent.expiresAt,
+                            cooldownUntil: checkout.cooldownUntil,
+                            otpExpiresAt: checkout.otp?.otpExpiresAt ?? '',
+                          }
+                        : null,
+                    })
+                  }
+                />
+              ) : null}
               {checkout.step === 'price_changed' && checkout.pendingQuote ? (
                 <PriceChangePanel
                   previousTotal={search.quote?.totalAmount}
                   quote={checkout.pendingQuote}
                   busy={checkout.busy}
-                  error={checkout.error}
-                  onAccept={() => checkout.acceptChangedPrice(guest)}
+                  error={checkout.error || offerError}
+                  onAccept={() => {
+                    if (offerBlocksConfirmation(offerRequired, offerAccepted)) {
+                      setOfferError(OFFER_CONSENT_MESSAGE)
+                      return
+                    }
+                    checkout.acceptChangedPrice(guest)
+                  }}
                   onDecline={() => {
                     checkout.declineChangedPrice()
                     setOtpCode('')
@@ -950,7 +1003,13 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
                   cooldownLeft={cooldownLeft}
                   otpExpiresAt={checkout.otp?.otpExpiresAt}
                   onCode={setOtpCode}
-                  onConfirm={() => checkout.confirmCode(otpCode)}
+                  onConfirm={() => {
+                    if (offerBlocksConfirmation(offerRequired, offerAccepted)) {
+                      setOfferError(OFFER_CONSENT_MESSAGE)
+                      return
+                    }
+                    checkout.confirmCode(otpCode)
+                  }}
                   onResend={() => checkout.resendCode()}
                   onCorrectEmail={(email) => {
                     patch({ email })

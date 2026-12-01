@@ -13,6 +13,9 @@ import { mergeStayIntoSearch, stayUrlFromSearch, stayUrlSearch, withStayUrl } fr
 
 describe('seo routes', () => {
   it('indexes public pages and keeps confirmation private', () => {
+    assert.equal(seoForPath('/').title, 'DAKH — простір для відпочинку і ресторан у Мигові')
+    assert.equal(seoForPath('/').description, 'Простір для відпочинку і ресторан DAKH у Мигові. Буковина на смак, дотик і спокій.')
+    assert.doesNotMatch(`${seoForPath('/').title} ${seoForPath('/pro-nas').description} ${seoForPath('/rooms').description}`, /готел/i)
     assert.equal(seoForPath('/').index, true)
     assert.equal(seoForPath('/rooms').title, 'Номери — DAKH Мигове')
     assert.equal(seoForPath('/rooms/').title, 'Номери — DAKH Мигове')

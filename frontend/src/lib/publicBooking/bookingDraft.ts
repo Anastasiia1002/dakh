@@ -3,6 +3,7 @@ import { emptyDraft } from '../booking'
 import { partySummary } from '../ukrainian'
 import { clearStoredIntent } from './checkout'
 import { clearBookingHandoff, handoffToSearch, loadBookingHandoff, saveBookingHandoff, type BookingHandoff } from './handoff'
+import type { OfferAcceptance } from '../offerConsent'
 import {
   migrateServicesByUnit,
   persistServicesByUnit,
@@ -68,6 +69,7 @@ export type VersionedBookingDraft = {
   email: string
   comment: string
   pending: PendingVerificationDraft | null
+  offerAcceptance: OfferAcceptance | null
 }
 
 function sessionStore() {
@@ -80,6 +82,15 @@ function sessionStore() {
 
 function isCount(value: unknown, min: number, max: number): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max
+}
+
+function parseOfferAcceptance(value: unknown): OfferAcceptance | null {
+  if (!value || typeof value !== 'object') return null
+  const raw = value as Record<string, unknown>
+  const attemptId = parseAttemptId(raw.attemptId)
+  const offerVersion = typeof raw.offerVersion === 'string' ? raw.offerVersion.trim() : ''
+  if (!attemptId || !offerVersion || raw.accepted !== true) return null
+  return { attemptId, offerVersion, accepted: true }
 }
 
 function parsePending(value: unknown): PendingVerificationDraft | null {
@@ -135,6 +146,7 @@ export function parseVersionedDraft(value: unknown, now = Date.now()): Versioned
     email: typeof raw.email === 'string' ? raw.email : '',
     comment: typeof raw.comment === 'string' ? raw.comment : '',
     pending: parsePending(raw.pending),
+    offerAcceptance: parseOfferAcceptance(raw.offerAcceptance),
   }
 }
 
@@ -155,16 +167,20 @@ export function writeBookingDraft(patch: Partial<VersionedBookingDraft>, now = D
   if (patch.services && !patch.servicesByUnit) {
     servicesByUnit = setServicesForUnit(servicesByUnit, roomTypeId, patch.services)
   }
+  const attemptId = parseAttemptId(patch.attemptId) || current.attemptId || newBookingAttemptId()
+  let offerAcceptance = patch.offerAcceptance === undefined ? current.offerAcceptance : patch.offerAcceptance
+  if (offerAcceptance && offerAcceptance.attemptId !== attemptId) offerAcceptance = null
   const next: VersionedBookingDraft = {
     ...current,
     ...patch,
     v: BOOKING_DRAFT_VERSION,
-    attemptId: parseAttemptId(patch.attemptId) || current.attemptId || newBookingAttemptId(),
+    attemptId,
     savedAt: now,
     expiresAt: now + BOOKING_DRAFT_TTL_MS,
     roomTypeId,
     servicesByUnit,
     pending: patch.pending === undefined ? current.pending : patch.pending,
+    offerAcceptance,
   }
   next.services = servicesForUnit(next.servicesByUnit, next.roomTypeId)
   const { otp: _otp, code: _code, ...safe } = next as VersionedBookingDraft & { otp?: unknown; code?: unknown }
@@ -204,6 +220,7 @@ function blankDraft(now: number): VersionedBookingDraft {
     email: '',
     comment: '',
     pending: null,
+    offerAcceptance: null,
   }
 }
 
@@ -275,6 +292,7 @@ export function startNewAttemptFromHandoff(handoff: BookingHandoff, services: Se
     comment: '',
     extrasSkipped: false,
     pending: null,
+    offerAcceptance: null,
     servicesByUnit: Object.keys(forUnit).length > 0 ? { [handoff.roomTypeId]: forUnit } : {},
     step: 'extras',
   })

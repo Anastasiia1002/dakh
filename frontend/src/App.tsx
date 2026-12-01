@@ -2,8 +2,10 @@ import { lazy } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { catalogRedirect } from './lib/catalog/routes'
+import { PUBLIC_OFFER_DOCUMENT, PUBLIC_OFFER_PATH, publicOfferPublished } from './lib/publicOffer'
 import { BookingPage } from './pages/BookingPage'
 import { HomePage } from './pages/HomePage'
+import { PublicOfferPage } from './pages/PublicOfferPage'
 
 const AboutPage = lazy(async () => ({ default: (await import('./pages/AboutPage')).AboutPage }))
 const HotelPage = lazy(async () => ({ default: (await import('./pages/HotelPage')).HotelPage }))
@@ -42,6 +44,9 @@ export default function App() {
         <Route path="/moie-bronyuvannya" element={<MyBookingPage />} />
         <Route path="/my-booking" element={<Navigate to="/moie-bronyuvannya" replace />} />
         <Route path="/kontakty" element={<ContactPage />} />
+        {publicOfferPublished(PUBLIC_OFFER_DOCUMENT) ? (
+          <Route path={PUBLIC_OFFER_PATH} element={<PublicOfferPage document={PUBLIC_OFFER_DOCUMENT} />} />
+        ) : null}
         <Route path="/prozhivannya" element={<Navigate to="/rooms" replace />} />
         <Route path="/prozhivannya/:slug" element={<Navigate to="/rooms" replace />} />
         <Route path="/spa" element={<Navigate to="/menu" replace />} />
