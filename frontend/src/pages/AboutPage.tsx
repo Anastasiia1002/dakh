@@ -28,40 +28,48 @@ export function AboutPage() {
           DAKH — простір для відпочинку в селі {site.city}: номери, будиночки і стіл у ресторані.
         </p>
 
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          <Photo src={images.heroHouse} alt="DAKH увечері" tone={false} className="aspect-[4/3] w-full rounded-[1.6rem]" />
-          <Photo
-            src={images.pottery}
-            alt="Зал DAKH із диванами й видом на гори"
-            tone={false}
-            className="aspect-[4/3] w-full rounded-[1.6rem]"
-          />
-        </div>
-
-        <div className="mt-10 grid max-w-5xl gap-8 md:grid-cols-2 md:gap-12">
-          <section className="max-w-xl">
-            <h2 className="font-display text-3xl text-clay">Номери і будиночки</h2>
-            <p className="mt-3 text-sm leading-relaxed text-wood/80">
-              У будинку — номери, у дворі — окремі будиночки. {site.city}, {site.region}.
+        <div className="mt-8 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-12">
+          <section>
+            <Photo
+              src={images.heroHouse}
+              alt="DAKH увечері"
+              tone={false}
+              sizes="(max-width: 768px) 100vw, 36rem"
+              className="aspect-[5/3] w-full rounded-[1.6rem] md:aspect-[4/3]"
+            />
+            <h2 className="mt-4 font-display text-3xl text-clay">Оберіть свій відпочинок</h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-wood/80">
+              Номер чи окремий будиночок — оберіть помешкання для вашої поїздки до Мигового.
             </p>
             <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
               <Link to="/rooms" className={siteLink}>
-                Номери
+                Переглянути номери
               </Link>
               <Link to="/houses" className={siteLink}>
-                Будиночки
+                Переглянути будиночки
               </Link>
             </p>
           </section>
-          <section className="max-w-xl">
-            <h2 className="font-display text-3xl text-clay">Ресторан</h2>
-            <p className="mt-3 text-sm leading-relaxed text-wood/80">
-              Буковинське, локальне, сезонне. Стіл на сайті не бронюємо.
+
+          <section>
+            <Photo
+              src={images.pottery}
+              alt="Зал DAKH із диванами й видом на гори"
+              tone={false}
+              sizes="(max-width: 768px) 100vw, 36rem"
+              className="aspect-[5/3] w-full rounded-[1.6rem] md:aspect-[4/3]"
+            />
+            <h2 className="mt-4 font-display text-3xl text-clay">Буковинська кухня</h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-wood/80">
+              Перегляньте меню ресторану DAKH та оберіть страви до смаку.
             </p>
-            <p className="mt-4">
+            <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
               <Link to="/menu" className={siteLink}>
-                Ресторан
+                Переглянути ресторан
               </Link>
+              <a href={site.restaurantBooking} target="_blank" rel="noreferrer" className={siteLink}>
+                Забронювати столик
+              </a>
             </p>
           </section>
         </div>

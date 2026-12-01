@@ -24,7 +24,7 @@ const headerNav = [
 const footerNav = [...headerNav, { to: '/moie-bronyuvannya', label: 'Моє бронювання' }]
 
 const headerPhone =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-clay px-5 text-[0.95rem] font-medium text-linen shadow-[0_10px_22px_rgba(178,95,56,0.28)] transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wood motion-reduce:transition-none'
+  'header-phone relative inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-clay px-5 text-[0.95rem] font-medium text-linen shadow-[0_10px_22px_rgba(178,95,56,0.28)] transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wood motion-reduce:transition-none'
 
 function HeaderActions({
   className = '',
@@ -40,7 +40,9 @@ function HeaderActions({
         className={headerPhone}
         aria-label={`Подзвонити ${site.phones[0]}`}
       >
-        <PhoneIcon className="size-4" />
+        <span className="header-phone-icon inline-flex">
+          <PhoneIcon className="size-4" />
+        </span>
         Подзвонити
       </a>
       {bookingEnabled ? (

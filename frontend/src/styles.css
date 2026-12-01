@@ -107,9 +107,97 @@ em {
   will-change: transform;
 }
 
+@keyframes dakh-phone-ring {
+  0%,
+  20%,
+  58%,
+  100% {
+    transform: rotate(0deg);
+  }
+  4% {
+    transform: rotate(-14deg);
+  }
+  8% {
+    transform: rotate(12deg);
+  }
+  12% {
+    transform: rotate(-8deg);
+  }
+  16% {
+    transform: rotate(0deg);
+  }
+  64% {
+    transform: rotate(-14deg);
+  }
+  68% {
+    transform: rotate(12deg);
+  }
+  72% {
+    transform: rotate(-8deg);
+  }
+  76% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes dakh-phone-halo {
+  0%,
+  20%,
+  58%,
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  10%,
+  70% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+}
+
+.header-phone-icon {
+  transform-origin: 50% 70%;
+  animation: dakh-phone-ring 4.6s ease-in-out 0.6s 1 both;
+}
+
+.header-phone::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 0 0 7px rgba(178, 95, 56, 0.28);
+  animation: dakh-phone-halo 4.6s ease-out 0.6s 1 both;
+}
+
+.header-phone:hover .header-phone-icon,
+.header-phone:focus .header-phone-icon,
+.header-phone:focus-visible .header-phone-icon,
+.header-phone:active .header-phone-icon,
+.header-phone:hover::after,
+.header-phone:focus::after,
+.header-phone:focus-visible::after,
+.header-phone:active::after {
+  animation: none;
+}
+
+.header-phone:hover::after,
+.header-phone:focus::after,
+.header-phone:focus-visible::after,
+.header-phone:active::after {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .header-phone-icon,
+  .header-phone::after {
+    animation: none;
   }
 
   .dakh-bird-sky {
