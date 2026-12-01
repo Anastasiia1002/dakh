@@ -14,6 +14,23 @@ export function widgetPhoneDetail(href: string) {
   return digits ? `+${digits}` : undefined
 }
 
+/** A Telegram destination is a public username. A phone path is not one. */
+export function namedTelegramHref(href: string | undefined | null) {
+  const value = href?.trim() ?? ''
+  if (!value) return ''
+  try {
+    const url = new URL(value)
+    const host = url.hostname.replace(/^www\./, '').toLowerCase()
+    if (host !== 't.me' && host !== 'telegram.me') return ''
+    const name = decodeURIComponent(url.pathname.split('/').filter(Boolean)[0] ?? '')
+    if (!name || name.startsWith('+') || /^\d{8,15}$/.test(name)) return ''
+    if (name === 'share' || name === 'joinchat' || name === 'addstickers') return ''
+    return value
+  } catch {
+    return ''
+  }
+}
+
 /** Phone, WhatsApp, Viber, and Telegram use the published widget number. Messenger is omitted unless configured. */
 export function widgetContactChannels(
   source: Pick<typeof site, 'widgetPhoneHref' | 'whatsappHref' | 'viberHref' | 'telegramHref' | 'instagram'> = site,
@@ -38,4 +55,13 @@ export function widgetContactChannels(
     })
   }
   return channels
+}
+
+/** Contacts page reuses the widget destinations and omits a phone-derived Telegram link. */
+export function contactPageChannels(
+  source: Pick<typeof site, 'widgetPhoneHref' | 'whatsappHref' | 'viberHref' | 'telegramHref' | 'instagram'> = site,
+): ContactChannel[] {
+  return widgetContactChannels(source).filter(
+    (channel) => channel.id !== 'telegram' || Boolean(namedTelegramHref(channel.href)),
+  )
 }

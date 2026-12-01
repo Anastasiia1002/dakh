@@ -17,7 +17,7 @@ export function BookingPage() {
         </Suspense>
       ) : (
         <section className="max-w-xl py-8">
-          <p className="text-sm font-medium tracking-[0.14em] uppercase text-clay/90">Готель DAKH</p>
+          <p className="text-sm font-medium tracking-[0.14em] uppercase text-clay/90">Простір для відпочинку</p>
           <h1 className="mt-1 font-display text-[2.35rem] leading-[1.08] text-clay">Бронювання</h1>
           <p className="mt-6 max-w-xl text-sm leading-relaxed text-wood/70" role="status">
             {BOOKING_DISABLED_COPY}

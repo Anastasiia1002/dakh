@@ -215,7 +215,7 @@ export function selectedRatePlanId(room: PublicAvailabilityRoomType | undefined)
 export function rateConditions(type: PublicRateType) {
   if (type === 'NON_REFUNDABLE') return 'Неповернений тариф: у разі скасування оплата не повертається.'
   if (type === 'SPECIAL') return 'Особливі умови цього тарифу. Перевірте їх перед підтвердженням.'
-  return 'Стандартні умови скасування готелю.'
+  return 'Стандартні умови скасування в просторі для відпочинку.'
 }
 
 export function ratePlanIdForRoom(room: PublicAvailabilityRoomType | undefined, _currentRatePlanId: string) {

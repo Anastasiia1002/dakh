@@ -101,7 +101,7 @@ export function ConfirmationPage() {
 
   return (
     <section className="mx-auto max-w-3xl px-6 pb-24 pt-28 md:pt-32">
-      <p className="kicker text-clay">Готель DAKH</p>
+      <p className="kicker text-clay">Простір для відпочинку</p>
       <h1 className="mt-3 font-display text-5xl leading-[1.08] text-clay md:text-6xl">Підтвердження</h1>
 
       {!bookingEnabled ? (

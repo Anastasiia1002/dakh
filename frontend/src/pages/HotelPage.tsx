@@ -11,7 +11,7 @@ import { useSearchParams } from 'react-router-dom'
 
 const copy = {
   rooms: {
-    kicker: 'Готель DAKH',
+    kicker: 'Простір для відпочинку',
     title: 'Номери',
     lead: 'Сон у будинку, де внизу пахне кухнею. Оберіть дати, щоб перевірити доступність і вартість.',
     empty: 'Зараз немає опублікованих номерів.',

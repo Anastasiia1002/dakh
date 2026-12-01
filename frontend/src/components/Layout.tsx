@@ -4,6 +4,7 @@ import { site } from '../data/catalog'
 import { categoryLabel } from '../lib/catalog/categories'
 import { DocumentHead } from './DocumentHead'
 import { DakhLogo } from './BrandMarks'
+import { PublicOfferLink } from './PublicOfferLink'
 import { QuickActions } from './QuickActions'
 import { PAGE_SHELL } from '../lib/layout'
 import { siteBtnPrimary } from '../lib/siteChrome'
@@ -192,7 +193,7 @@ export function Layout() {
           <div>
             <DakhLogo />
             <p className="mt-6 max-w-xs text-sm leading-relaxed text-wood/80">
-              Готель і ресторан DAKH у Мигові. Тут не треба поспішати.
+              Простір для відпочинку і ресторан DAKH у Мигові. Тут не треба поспішати.
             </p>
           </div>
           <div className="text-sm">
@@ -207,6 +208,7 @@ export function Layout() {
                 Бронювання
               </Link>
             ) : null}
+            <PublicOfferLink className="block min-h-11 py-2 sm:min-h-0 sm:py-1" />
           </div>
           <div className="text-sm">
             <p className="kicker mb-3 text-wood/55">Контакти</p>

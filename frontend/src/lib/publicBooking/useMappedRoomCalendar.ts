@@ -5,7 +5,7 @@ import { findRoomTypeBySlug, resolveRoomTypeSlug } from './roomIdentity'
 import type { PublicCalendarDay } from './types'
 import { useAvailabilityCalendar } from './useAvailabilityCalendar'
 
-const UNMAPPED = 'Це розміщення не знайдено в інвентарі готелю. Інше не підставляємо.'
+const UNMAPPED = 'Це розміщення не знайдено серед номерів і будиночків DAKH. Інше не підставляємо.'
 const EMPTY_DAYS: Record<string, PublicCalendarDay> = {}
 
 export function useMappedRoomCalendar(

@@ -36,7 +36,7 @@ export function VisitSection() {
             <p className="kicker text-clay">Instagram</p>
             <h2 className="mt-3 font-display text-4xl leading-tight">@dakh.myhovo</h2>
             <p className="mt-5 text-sm leading-relaxed text-wood/80">
-              Останні дописи зі стрічки готелю в Мигові — так, як їх показує Instagram.
+              Останні дописи простору для відпочинку в Мигові — так, як їх показує Instagram.
             </p>
             <div className="mt-6 overflow-hidden rounded-[1.6rem] border border-wood/10 bg-beige shadow-[0_24px_50px_rgba(91,56,43,0.08)]">
               <iframe

@@ -1,7 +1,9 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { ContactChannelLinks } from '../components/ContactChannelLinks'
 import { LocationMap } from '../components/LocationMap'
 import { site } from '../data/catalog'
+import { contactPageChannels } from '../lib/contactChannels'
 import { emailError } from '../lib/email'
 import {
   CONTACT_ACCEPTED_COPY,
@@ -197,7 +199,11 @@ export function ContactPage() {
               </a>
             </Row>
 
-            <Row label="Готель">
+            <Row label="Зв’язок">
+              <ContactChannelLinks channels={contactPageChannels()} />
+            </Row>
+
+            <Row label="Проживання">
               <p>
                 Заїзд з {site.checkIn} · виїзд до {site.checkOut}
               </p>

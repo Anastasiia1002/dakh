@@ -16,8 +16,8 @@ export const DEFAULT_SHARE_IMAGE = `${GITHUB_PAGES_ORIGIN}${GITHUB_PAGES_BASE}im
 
 export const DEFAULT_SEO: PublicSeoRoute = {
   path: '/',
-  title: 'DAKH — готель і ресторан у Мигові',
-  description: 'Готель і ресторан DAKH у Мигові. Буковина на смак, дотик і спокій.',
+  title: 'DAKH — простір для відпочинку і ресторан у Мигові',
+  description: 'Простір для відпочинку і ресторан DAKH у Мигові. Буковина на смак, дотик і спокій.',
   index: true,
 }
 
@@ -26,7 +26,7 @@ export const PUBLIC_SEO_ROUTES: PublicSeoRoute[] = [
   {
     path: '/rooms',
     title: 'Номери — DAKH Мигове',
-    description: 'Номери готелю DAKH у Мигові. Оберіть дати, щоб перевірити доступність і вартість.',
+    description: 'Номери простору для відпочинку DAKH у Мигові. Оберіть дати, щоб перевірити доступність і вартість.',
     index: true,
   },
   {
@@ -44,7 +44,7 @@ export const PUBLIC_SEO_ROUTES: PublicSeoRoute[] = [
   {
     path: '/pro-nas',
     title: 'Про нас — DAKH Мигове',
-    description: 'DAKH — готель і ресторан у Мигові, де сучасний спокій зустрічається з духом Карпат.',
+    description: 'DAKH — простір для відпочинку і ресторан у Мигові, де сучасний спокій зустрічається з духом Карпат.',
     index: true,
   },
   {

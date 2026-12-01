@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { widgetContactChannels } from './contactChannels'
+import { contactPageChannels, namedTelegramHref, widgetContactChannels } from './contactChannels'
 import { site } from '../data/catalog'
 
 describe('widget contact channels', () => {
@@ -26,5 +26,22 @@ describe('widget contact channels', () => {
       false,
     )
     assert.equal(widgetContactChannels().some((channel) => channel.id === 'messenger'), false)
+  })
+
+  it('reuses configured contacts and does not treat a phone path as Telegram', () => {
+    assert.equal(namedTelegramHref(site.telegramHref), '')
+    assert.equal(namedTelegramHref('https://t.me/+380938180001'), '')
+    assert.equal(namedTelegramHref('https://t.me/dakh_myhovo'), 'https://t.me/dakh_myhovo')
+    const page = contactPageChannels()
+    assert.deepEqual(
+      page.map((channel) => channel.id),
+      ['phone', 'whatsapp', 'viber', 'instagram'],
+    )
+    assert.equal(page.find((channel) => channel.id === 'phone')?.href, site.widgetPhoneHref)
+    assert.equal(page.find((channel) => channel.id === 'whatsapp')?.href, site.whatsappHref)
+    assert.equal(page.find((channel) => channel.id === 'viber')?.href, site.viberHref)
+    assert.equal(page.find((channel) => channel.id === 'instagram')?.href, site.instagram)
+    const withName = contactPageChannels({ ...site, telegramHref: 'https://t.me/dakh_myhovo' })
+    assert.equal(withName.find((channel) => channel.id === 'telegram')?.href, 'https://t.me/dakh_myhovo')
   })
 })
