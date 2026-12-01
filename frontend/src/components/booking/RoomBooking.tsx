@@ -43,7 +43,7 @@ import { extrasCatalogLoaded, pruneServiceQuantities, usePublicServices } from '
 
 function draftFromStayUrl(params: URLSearchParams): BookingDraft {
   const fromUrl = stayUrlFromSearch(params)
-  if (fromUrl.from && fromUrl.to) {
+  if (fromUrl.from && fromUrl.to && fromUrl.to > fromUrl.from) {
     return {
       ...emptyDraft,
       checkIn: fromUrl.from,
