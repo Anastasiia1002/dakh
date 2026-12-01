@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { mergeStayIntoSearch, stayUrlFromSearch } from '../lib/publicBooking/stayUrl'
 import { BookingCalendar } from './BookingCalendar'
 
-/** Listing search uses the shared calendar. Availability rules stay on checkout and room detail. */
+/** Listing search uses the shared calendar. Each field edits only its own date. */
 export function StayBar() {
   const [params, setParams] = useSearchParams()
   const stay = stayUrlFromSearch(params)
