@@ -10,6 +10,7 @@ export function StayBar() {
   return (
     <div id="stay-dates">
       <BookingCalendar
+        variant="fields"
         checkIn={stay.from}
         checkOut={stay.to}
         adults={stay.adults}

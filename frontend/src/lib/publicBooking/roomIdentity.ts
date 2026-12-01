@@ -24,6 +24,34 @@ export function calendarDaySlot(viewportWidth: number, anchorWidth = 280) {
   return (calendarPopoverWidth(viewportWidth, anchorWidth, 'end') - padding * 2) / 7
 }
 
+/** One compact month, about the size of the previous date popup. */
+export const COMPACT_CALENDAR_PX = 312
+
+export function compactCalendarFrame(
+  field: { top: number; bottom: number; left: number; right: number },
+  viewport: { width: number; height: number },
+) {
+  const margin = 12
+  const gap = 8
+  const width = Math.min(COMPACT_CALENDAR_PX, Math.max(0, viewport.width - margin * 2))
+  let left = field.left
+  if (left + width > viewport.width - margin) left = field.right - width
+  if (left < margin) left = margin
+  if (left + width > viewport.width - margin) left = Math.max(margin, viewport.width - margin - width)
+  const below = viewport.height - field.bottom - margin
+  const above = field.top - margin
+  const ideal = 360
+  const placeBelow = below >= 240 || below >= above
+  const maxHeight = Math.max(200, Math.min(ideal, placeBelow ? below : above))
+  const top = placeBelow ? field.bottom + gap : Math.max(margin, field.top - gap - maxHeight)
+  return {
+    top: Math.round(top),
+    left: Math.round(left),
+    width: Math.round(width),
+    maxHeight: Math.round(maxHeight),
+  }
+}
+
 /**
  * Explicit catalog-page slug → room-type slug pairs.
  * `bukovyna=e2e-bukovyna,goryshche=e2e-goryshche`
