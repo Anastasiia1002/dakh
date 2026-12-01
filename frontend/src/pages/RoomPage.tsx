@@ -8,7 +8,7 @@ import { site } from '../data/catalog'
 import { setPageSeo } from '../components/DocumentHead'
 import { seoForDetail } from '../lib/seo'
 import { PAGE_SHELL } from '../lib/layout'
-import { siteLink } from '../lib/siteChrome'
+import { siteBtnGhost, siteLink } from '../lib/siteChrome'
 import { amenityGroups, cardAmenities, detailPreviewAmenities, showAmenityGroupHeading } from '../lib/catalog/amenities'
 import {
   capacityLabel,
@@ -28,7 +28,9 @@ import {
   type AccommodationCategory,
 } from '../lib/catalog/categories'
 import { catalogRedirect } from '../lib/catalog/routes'
+import { accommodationsForAvailability, LISTING_CHECKING_COPY } from '../lib/catalog/listingAvailability'
 import { useAccommodation, useAccommodationList } from '../lib/catalog/useAccommodations'
+import { useListingAvailability } from '../lib/catalog/useListingAvailability'
 import { stayUrlFromSearch } from '../lib/publicBooking/stayUrl'
 import type { PublicAccommodation, PublicAmenity } from '../lib/publicBooking/types'
 
@@ -84,9 +86,12 @@ function AccommodationDetail({ category, apiSlug }: { category: AccommodationCat
   const stay = stayUrlFromSearch(params)
   const detail = useAccommodation(category, apiSlug)
   const related = useAccommodationList(category)
+  const availability = useListingAvailability(category, stay)
   const room = detail.item
   const images = room ? galleryImages(room) : []
   const others = related.items.filter((item) => item.slug !== apiSlug)
+  const suggested =
+    availability.phase === 'ready' ? accommodationsForAvailability(others, availability.ids) : others
   const listPath = categoryBase(category)
   const listLabel = categoryLabel(category)
   const title = room ? publicTitle(room.name, room.maxGuests) : ''
@@ -201,11 +206,26 @@ function AccommodationDetail({ category, apiSlug }: { category: AccommodationCat
         )}
       </section>
 
-      {others.length > 0 ? (
+      {availability.phase === 'loading' ? (
+        <section className={`mt-16 lg:mt-24 ${PAGE_SHELL}`}>
+          <p role="status" aria-busy="true" className="text-sm text-wood/75">
+            {LISTING_CHECKING_COPY}
+          </p>
+        </section>
+      ) : null}
+      {availability.phase === 'error' ? (
+        <section className={`mt-16 lg:mt-24 ${PAGE_SHELL}`} role="alert">
+          <p className="text-sm leading-relaxed text-wood/75">{availability.message}</p>
+          <button type="button" onClick={availability.retry} className={`mt-6 ${siteBtnGhost}`}>
+            Спробувати ще раз
+          </button>
+        </section>
+      ) : null}
+      {availability.phase !== 'loading' && availability.phase !== 'error' && availability.phase !== 'empty' && suggested.length > 0 ? (
         <section className={`mt-16 lg:mt-24 ${PAGE_SHELL}`}>
           <h2 className="font-display text-4xl">Спробуйте також</h2>
           <div className="mt-8 grid gap-10 md:grid-cols-2">
-            {others.map((item) => (
+            {suggested.map((item) => (
               <RoomCard key={item.id} accommodation={item} stay={stay} />
             ))}
           </div>

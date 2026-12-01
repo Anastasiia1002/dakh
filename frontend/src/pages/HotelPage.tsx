@@ -3,10 +3,14 @@ import { Photo } from '../components/Photo'
 import { RoomCard } from '../components/RoomCard'
 import { StayBar } from '../components/StayBar'
 import { images } from '../data/catalog'
+import { accommodationsForAvailability, LISTING_CHECKING_COPY, LISTING_EMPTY_COPY } from '../lib/catalog/listingAvailability'
 import { type AccommodationCategory } from '../lib/catalog/categories'
 import { useAccommodationList } from '../lib/catalog/useAccommodations'
+import { useListingAvailability, type ListingAvailabilityState } from '../lib/catalog/useListingAvailability'
 import { PAGE_SHELL } from '../lib/layout'
-import { stayUrlFromSearch } from '../lib/publicBooking/stayUrl'
+import { siteBtnGhost } from '../lib/siteChrome'
+import { stayUrlFromSearch, type StayUrlState } from '../lib/publicBooking/stayUrl'
+import type { PublicAccommodation } from '../lib/publicBooking/types'
 import { useSearchParams } from 'react-router-dom'
 
 const copy = {
@@ -38,6 +42,7 @@ export function HotelPage({ category }: { category: AccommodationCategory }) {
   const catalog = useAccommodationList(category)
   const [params] = useSearchParams()
   const stay = stayUrlFromSearch(params)
+  const availability = useListingAvailability(category, stay)
   const text = copy[category]
 
   return (
@@ -69,16 +74,13 @@ export function HotelPage({ category }: { category: AccommodationCategory }) {
 
       <section className={`pb-24 pt-10 ${PAGE_SHELL}`}>
         {catalog.status === 'ready' ? (
-          <div className={`grid gap-12 ${text.columns}`}>
-            {catalog.items.map((item) => (
-              <RoomCard
-                key={item.id}
-                accommodation={item}
-                stay={stay}
-                photoClassName={text.photoShape}
-              />
-            ))}
-          </div>
+          <ListingResults
+            items={catalog.items}
+            stay={stay}
+            availability={availability}
+            columns={text.columns}
+            photoClassName={text.photoShape}
+          />
         ) : (
           <CatalogState
             status={catalog.status}
@@ -90,5 +92,75 @@ export function HotelPage({ category }: { category: AccommodationCategory }) {
         )}
       </section>
     </article>
+  )
+}
+
+function ListingResults({
+  items,
+  stay,
+  availability,
+  columns,
+  photoClassName,
+}: {
+  items: readonly PublicAccommodation[]
+  stay: StayUrlState
+  availability: ListingAvailabilityState
+  columns: string
+  photoClassName: string
+}) {
+  if (availability.phase === 'need-dates') {
+    return (
+      <>
+        <p role="status" className="text-sm text-wood/75">
+          {availability.notice}
+        </p>
+        <ListingGrid items={items} stay={stay} columns={columns} photoClassName={photoClassName} className="mt-8" />
+      </>
+    )
+  }
+  if (availability.phase === 'loading') {
+    return (
+      <p role="status" aria-busy="true" className="text-sm text-wood/75">
+        {LISTING_CHECKING_COPY}
+      </p>
+    )
+  }
+  if (availability.phase === 'error') {
+    return (
+      <div role="alert" className="max-w-xl">
+        <p className="text-sm leading-relaxed text-wood/75">{availability.message}</p>
+        <button type="button" onClick={availability.retry} className={`mt-6 ${siteBtnGhost}`}>
+          Спробувати ще раз
+        </button>
+      </div>
+    )
+  }
+  const visible =
+    availability.phase === 'ready' ? accommodationsForAvailability(items, availability.ids) : items
+  if (availability.phase === 'empty' || (availability.phase === 'ready' && visible.length === 0)) {
+    return <p className="text-sm text-wood/70">{LISTING_EMPTY_COPY}</p>
+  }
+  return <ListingGrid items={visible} stay={stay} columns={columns} photoClassName={photoClassName} />
+}
+
+function ListingGrid({
+  items,
+  stay,
+  columns,
+  photoClassName,
+  className = '',
+}: {
+  items: readonly PublicAccommodation[]
+  stay: StayUrlState
+  columns: string
+  photoClassName: string
+  className?: string
+}) {
+  return (
+    <div className={`grid gap-12 ${columns} ${className}`}>
+      {items.map((item) => (
+        <RoomCard key={item.id} accommodation={item} stay={stay} photoClassName={photoClassName} />
+      ))}
+    </div>
   )
 }
