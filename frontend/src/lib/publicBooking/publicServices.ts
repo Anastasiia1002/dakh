@@ -159,9 +159,11 @@ export function migrateServicesByUnit(input: {
   return {}
 }
 
+const NO_SERVICES: ServiceQuantities = {}
+
 export function servicesForUnit(byUnit: ServicesByUnit, roomTypeId: string | undefined): ServiceQuantities {
-  if (!roomTypeId) return {}
-  return byUnit[roomTypeId] ?? {}
+  if (!roomTypeId) return NO_SERVICES
+  return byUnit[roomTypeId] ?? NO_SERVICES
 }
 
 export function setServicesForUnit(

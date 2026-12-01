@@ -100,6 +100,7 @@ export function bookingSubmitBlockReason(input: {
   guestValid: boolean
   roomRejected: boolean
   roomMissing: boolean
+  detail?: string
 }): string | null {
   if (!input.bookingEnabled || input.step !== 'collect') return null
   if (input.busy) return 'Надсилаємо заявку…'
@@ -108,10 +109,11 @@ export function bookingSubmitBlockReason(input: {
   }
   if (!input.searchable) return 'Спочатку оберіть дати заїзду й виїзду.'
   if (input.availabilityStatus === 'loading' || input.quoteStatus === 'loading') {
-    return 'Чекаємо відповідь сервера. Кнопка стане доступною після розрахунку.'
+    return 'Рахуємо суму. Натисніть «Забронювати» — надішлемо заявку після відповіді сервера.'
   }
   if (input.availabilityStatus === 'error' || input.quoteStatus === 'error') {
-    return 'Заявку не можна надіслати, доки сервер не підтвердить наявність і суму.'
+    const detail = input.detail?.trim()
+    return detail || 'Заявку не можна надіслати, доки сервер не підтвердить наявність і суму.'
   }
   if (!input.roomSelected) return 'Оберіть помешкання у списку. Без вибору кнопку надсилання вимкнено.'
   if (!input.quoteReady) return 'Розрахунок ще не готовий або застарів. Нову суму запитає сервер.'

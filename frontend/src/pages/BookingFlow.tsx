@@ -325,13 +325,16 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
     }
   }, [checkout.step])
 
-  const guest = {
-    firstName: draft.firstName,
-    lastName: draft.lastName,
-    phone: draft.phone,
-    email: draft.email,
-    comment: draft.comment,
-  }
+  const guest = useMemo(
+    () => ({
+      firstName: draft.firstName,
+      lastName: draft.lastName,
+      phone: draft.phone,
+      email: draft.email,
+      comment: draft.comment,
+    }),
+    [draft.comment, draft.email, draft.firstName, draft.lastName, draft.phone],
+  )
   const bookingEnabled = isBookingEnabled()
   const quoteReady = isQuoteFresh(search.quote, now)
   const roomMissing =
@@ -361,7 +364,27 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
     guestValid: guestFormIsValid(guest),
     roomRejected,
     roomMissing,
+    detail:
+      search.quoteStatus === 'error'
+        ? search.quoteError
+        : search.availabilityStatus === 'error'
+          ? search.availabilityError
+          : '',
   })
+  const [submitArmed, setSubmitArmed] = useState(false)
+
+  useEffect(() => {
+    if (!submitArmed) return
+    if (search.quoteStatus === 'error' || search.availabilityStatus === 'error' || roomRejected || roomMissing || !bookingEnabled) {
+      setSubmitArmed(false)
+    }
+  }, [bookingEnabled, roomMissing, roomRejected, search.availabilityStatus, search.quoteStatus, submitArmed])
+
+  useEffect(() => {
+    if (!submitArmed || !canSubmit || !search.quote) return
+    setSubmitArmed(false)
+    void checkout.startCheckout(search.quote, guest)
+  }, [canSubmit, checkout, guest, search.quote, submitArmed])
 
   const nextRate = selectedRatePlanId(search.selectedRoom)
   if (identityReady && search.selectedRoom && nextRate !== draft.ratePlanId) {
@@ -515,7 +538,17 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
     if (!isBookingEnabled()) return
     const errors = guestFieldErrors(guest)
     setGuestErr(errors)
-    if (Object.keys(errors).length || !canSubmit) return
+    if (Object.keys(errors).length) {
+      setSubmitArmed(false)
+      return
+    }
+    if (!canSubmit) {
+      if (search.quoteStatus === 'loading' || search.availabilityStatus === 'loading' || !quoteReady) {
+        setSubmitArmed(true)
+      }
+      return
+    }
+    setSubmitArmed(false)
     await checkout.startCheckout(search.quote, guest)
   }
 
@@ -867,11 +900,11 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
             <p className="mt-8 text-sm text-wood/70">Надішлемо код на вашу пошту для підтвердження бронювання.</p>
             <button
               type="submit"
-              disabled={bookDisabled}
+              disabled={bookDisabled || submitArmed}
               aria-describedby={submitBlockReason ? 'booking-submit-reason' : undefined}
               className={`mt-5 hidden w-full md:inline-flex ${bookingBtnPrimary}`}
             >
-              {sending ? 'Надсилаємо…' : 'Забронювати'}
+              {sending || submitArmed ? 'Надсилаємо…' : 'Забронювати'}
             </button>
             {submitBlockReason ? (
               <p className="mt-3 hidden text-sm text-wood/70 md:block" id="booking-submit-reason">
@@ -1004,7 +1037,9 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
                   ? labelForRoom(search.selectedRoom)
                   : requestedRoomLabel || 'Оберіть помешкання'}
               </p>
-              {displayQuote && !roomRejected && !checkingIdentity ? (
+              {wizard === 'contacts' && submitBlockReason ? (
+                <p className="text-xs leading-snug text-wood/70">{submitBlockReason}</p>
+              ) : displayQuote && !roomRejected && !checkingIdentity ? (
                 <p className="text-sm tabular-nums text-wood/70">{formatMoneyAmount(displayQuote.totalAmount)}</p>
               ) : null}
             </div>
@@ -1012,10 +1047,10 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
               type={wizard === 'contacts' ? 'submit' : 'button'}
               form={wizard === 'contacts' ? 'booking-form' : undefined}
               onClick={wizard === 'contacts' ? undefined : goNext}
-              disabled={wizard === 'contacts' ? bookDisabled : wizard === 'dates' && (!search.searchable || Boolean(occupancyIssue))}
+              disabled={wizard === 'contacts' ? bookDisabled || submitArmed : wizard === 'dates' && (!search.searchable || Boolean(occupancyIssue))}
               className="shrink-0 rounded-full bg-clay px-5 py-3 text-[0.95rem] font-semibold text-linen shadow-[0_10px_22px_rgba(178,95,56,0.28)] disabled:cursor-not-allowed disabled:bg-wood/20 disabled:text-wood/50 disabled:shadow-none"
             >
-              {sending ? 'Надсилаємо…' : wizard === 'contacts' ? 'Забронювати' : 'Далі'}
+              {sending || (wizard === 'contacts' && submitArmed) ? 'Надсилаємо…' : wizard === 'contacts' ? 'Забронювати' : 'Далі'}
             </button>
           </div>
         </div>

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { publicBookingClient } from './client'
 import { CATALOG_MAP_MISSING_COPY } from '../catalog/categories'
 import { isBookingEnabled, isPublicApiConfigured } from './config'
-import { errorCopy, isAbortError, stayRejection, STAY_RANGE_COPY, type StayRejectionKind } from './errors'
+import { errorCopy, isAbortError, isPublicApiError, retryAfterSeconds, stayRejection, STAY_RANGE_COPY, type StayRejectionKind } from './errors'
 import {
   availabilityMatchesSearch,
   availabilitySearchStatus,
@@ -90,9 +90,12 @@ export function useStaySearch(
     (room) => room.roomTypeId === roomTypeId,
   )
   const capacityBlocked = Boolean(listedRoom && !roomAcceptsAdults(listedRoom, adults))
-  const selectedRoom: PublicAvailabilityRoomType | undefined = listedRoom
-    ? { ...listedRoom, ratePlans: capacityBlocked ? [] : offerableRatePlans(listedRoom.ratePlans) }
-    : undefined
+  // Keep the same room object while availability is unchanged. A new object each
+  // render restarts the quote request and the API rate limit blocks booking.
+  const selectedRoom = useMemo<PublicAvailabilityRoomType | undefined>(() => {
+    if (!listedRoom) return undefined
+    return { ...listedRoom, ratePlans: capacityBlocked ? [] : offerableRatePlans(listedRoom.ratePlans) }
+  }, [capacityBlocked, listedRoom])
   const selectedPlan = findRatePlan(selectedRoom, ratePlanId)
   const quoteKey =
     !quoteBlocked && searchable && configured && selectedPlan
@@ -109,10 +112,35 @@ export function useStaySearch(
         })
       : ''
 
+  const quoteRequest = useRef({
+    checkIn,
+    checkOut,
+    adults,
+    children,
+    guestCount,
+    roomTypeId,
+    requestedHotel,
+    servicesKey,
+    serviceLines,
+    ratePlanId: selectedPlan?.ratePlanId ?? '',
+  })
+
   useLayoutEffect(() => {
     latestAvailabilityKey.current = availabilityKey
     latestQuoteKey.current = quoteKey
-  }, [availabilityKey, quoteKey])
+    quoteRequest.current = {
+      checkIn,
+      checkOut,
+      adults,
+      children,
+      guestCount,
+      roomTypeId,
+      requestedHotel,
+      servicesKey,
+      serviceLines,
+      ratePlanId: selectedPlan?.ratePlanId ?? '',
+    }
+  }, [adults, availabilityKey, checkIn, checkOut, children, guestCount, quoteKey, requestedHotel, roomTypeId, selectedPlan, serviceLines, servicesKey])
 
   useEffect(() => {
     if (!availabilityKey) return
@@ -152,7 +180,12 @@ export function useStaySearch(
   }, [adults, availabilityKey, checkIn, checkOut, children, guestCount, kind, requestedHotel])
 
   useEffect(() => {
-    if (!shouldRequestQuote(bookingEnabled, quoteKey) || !selectedPlan) return
+    // Quote key already includes dates, guests, room, plan and extras.
+    // Depending on plan or service object identity aborted every new render,
+    // so the price never settled and «Забронювати» did nothing.
+    if (!shouldRequestQuote(bookingEnabled, quoteKey)) return
+    const input = quoteRequest.current
+    if (!input.ratePlanId) return
 
     const requestedKey = quoteKey
     if (rejectedQuoteKeys.current.has(requestedKey)) {
@@ -162,68 +195,88 @@ export function useStaySearch(
       return
     }
     const body = publicQuoteBody({
-      checkIn,
-      checkOut,
-      adults,
-      children,
-      roomTypeId,
-      ratePlanId: selectedPlan.ratePlanId,
-      services: serviceLines,
+      checkIn: input.checkIn,
+      checkOut: input.checkOut,
+      adults: input.adults,
+      children: input.children,
+      roomTypeId: input.roomTypeId,
+      ratePlanId: input.ratePlanId,
+      services: input.serviceLines,
     })
     if (!body) return
     const controller = new AbortController()
-    publicBookingClient
-      .quote(body, { signal: controller.signal }, requestedHotel)
-      .then((response) => {
-        if (!shouldApplyResponse(requestedKey, latestQuoteKey.current)) return
-        if (
-          !quoteMatchesSearch(response, {
-            checkIn,
-            checkOut,
-            guestCount,
-            adults,
-            children,
-            roomTypeId,
-            ratePlanId: selectedPlan.ratePlanId,
-            servicesKey,
-          })
-        ) {
-          setQuote(null)
-          setQuoteError(
-            serviceSelectionKey(response.services) === servicesKey
-              ? 'Сервер повернув інший склад гостей. Спробуйте ще раз.'
-              : 'Сервер повернув інший набір послуг. Спробуйте ще раз.',
-          )
-          setQuoteReadyKey(requestedKey)
-          return
-        }
-        setQuote(response)
-        setQuoteError('')
-        setQuoteReadyKey(requestedKey)
-      })
-      .catch((error: unknown) => {
-        if (isAbortError(error) || !shouldApplyResponse(requestedKey, latestQuoteKey.current)) return
-        const rejection = stayRejection(error)
-        setQuote(null)
-        setQuoteError(rejection?.message ?? errorCopy(error))
-        setQuoteReadyKey(requestedKey)
-        if (!rejection) return
-        // A closed booking window can open later the same day. Remember only
-        // stay-length failures so a refreshed eligible date can be quoted again.
-        if (rejection.kind === 'range') rejectedQuoteKeys.current.add(requestedKey)
-        rejectionSerial.current += 1
-        setStayRejectionState({
-          id: rejectionSerial.current,
-          kind: rejection.kind,
-          message: rejection.message,
-          checkIn,
-          checkOut,
-          guestCount,
-        })
-      })
+    let retryTimer = 0
+    let attempts = 0
 
-    return () => controller.abort()
-  }, [adults, bookingEnabled, checkIn, checkOut, children, guestCount, quoteKey, requestedHotel, roomTypeId, selectedPlan, serviceLines, servicesKey])
+    const failQuote = (error: unknown) => {
+      const rejection = stayRejection(error)
+      setQuote(null)
+      setQuoteError(rejection?.message ?? errorCopy(error))
+      setQuoteReadyKey(requestedKey)
+      if (!rejection) return
+      // A closed booking window can open later the same day. Remember only
+      // stay-length failures so a refreshed eligible date can be quoted again.
+      if (rejection.kind === 'range') rejectedQuoteKeys.current.add(requestedKey)
+      rejectionSerial.current += 1
+      setStayRejectionState({
+        id: rejectionSerial.current,
+        kind: rejection.kind,
+        message: rejection.message,
+        checkIn: input.checkIn,
+        checkOut: input.checkOut,
+        guestCount: input.guestCount,
+      })
+    }
+
+    const requestQuote = () => {
+      attempts += 1
+      publicBookingClient
+        .quote(body, { signal: controller.signal }, input.requestedHotel)
+        .then((response) => {
+          if (!shouldApplyResponse(requestedKey, latestQuoteKey.current)) return
+          if (
+            !quoteMatchesSearch(response, {
+              checkIn: input.checkIn,
+              checkOut: input.checkOut,
+              guestCount: input.guestCount,
+              adults: input.adults,
+              children: input.children,
+              roomTypeId: input.roomTypeId,
+              ratePlanId: input.ratePlanId,
+              servicesKey: input.servicesKey,
+            })
+          ) {
+            setQuote(null)
+            setQuoteError(
+              serviceSelectionKey(response.services) === input.servicesKey
+                ? 'Сервер повернув інший склад гостей. Спробуйте ще раз.'
+                : 'Сервер повернув інший набір послуг. Спробуйте ще раз.',
+            )
+            setQuoteReadyKey(requestedKey)
+            return
+          }
+          setQuote(response)
+          setQuoteError('')
+          setQuoteReadyKey(requestedKey)
+        })
+        .catch((error: unknown) => {
+          if (isAbortError(error) || !shouldApplyResponse(requestedKey, latestQuoteKey.current)) return
+          const wait = retryAfterSeconds(error)
+          if (isPublicApiError(error) && error.error === 'RATE_LIMITED' && wait != null && attempts < 4) {
+            retryTimer = window.setTimeout(requestQuote, (wait + 1) * 1000)
+            return
+          }
+          failQuote(error)
+        })
+    }
+
+    requestQuote()
+
+    return () => {
+      window.clearTimeout(retryTimer)
+      controller.abort()
+    }
+  }, [bookingEnabled, quoteKey])
 
   const currentQuote =
     quoteReadyKey === quoteKey && quote && quoteMatchesSearch(quote, search) ? quote : null

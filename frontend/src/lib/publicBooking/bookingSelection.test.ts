@@ -82,8 +82,18 @@ describe('booking accommodation selection', () => {
     assert.equal(bookingSubmitBlockReason(open), null)
     assert.match(bookingSubmitBlockReason({ ...open, searchable: false }) ?? '', /дати/)
     assert.match(bookingSubmitBlockReason({ ...open, roomSelected: false, quoteReady: false }) ?? '', /помешкання/)
-    assert.match(bookingSubmitBlockReason({ ...open, quoteStatus: 'loading', quoteReady: false }) ?? '', /сервера/)
+    assert.match(bookingSubmitBlockReason({ ...open, quoteStatus: 'loading', quoteReady: false }) ?? '', /Забронювати/)
+    assert.doesNotMatch(bookingSubmitBlockReason({ ...open, quoteStatus: 'loading', quoteReady: false }) ?? '', /стане доступною/)
     assert.match(bookingSubmitBlockReason({ ...open, availabilityStatus: 'error', quoteReady: false }) ?? '', /не можна/)
+    assert.equal(
+      bookingSubmitBlockReason({
+        ...open,
+        quoteStatus: 'error',
+        quoteReady: false,
+        detail: 'Забагато запитів — спробуйте пізніше.',
+      }),
+      'Забагато запитів — спробуйте пізніше.',
+    )
     assert.match(bookingSubmitBlockReason({ ...open, guestValid: false }) ?? '', /пошту/)
     assert.match(bookingSubmitBlockReason({ ...open, quoteReady: false }) ?? '', /застар/)
   })
