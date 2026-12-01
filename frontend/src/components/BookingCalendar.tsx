@@ -275,7 +275,7 @@ export function BookingCalendar({
 
   return (
     <div ref={root} className="@container relative">
-      <div className="grid overflow-hidden border border-[#c4a35a] bg-linen @min-[20rem]:grid-cols-2">
+      <div className="grid overflow-hidden rounded-[1.6rem] border border-[#c4a35a] bg-linen @min-[20rem]:grid-cols-2">
         <button
           type="button"
           aria-expanded={panel === 'dates'}

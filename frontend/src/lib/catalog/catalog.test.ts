@@ -225,6 +225,7 @@ describe('catalog screens', () => {
     assert.match(html, /dakh-lounge-800\.webp/)
     assert.match(html, /Оберіть дати/)
     assert.match(html, /Виберіть дати/)
+    assert.match(html, /rounded-\[1\.6rem\] border border-\[#c4a35a\]/)
     assert.doesNotMatch(html, /type="date"/)
     assert.match(html, /max-w-6xl/)
     assert.match(html, /px-4 sm:px-6/)
