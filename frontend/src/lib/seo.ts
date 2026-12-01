@@ -1,5 +1,6 @@
 import { site } from '../data/catalog'
 import { publicSummary, publicTitle } from './catalog/display'
+import { PUBLIC_OFFER_NOTICE } from './publicOffer'
 
 export type PublicSeoRoute = {
   path: string
@@ -51,6 +52,12 @@ export const PUBLIC_SEO_ROUTES: PublicSeoRoute[] = [
     path: '/kontakty',
     title: 'Контакти — DAKH Мигове',
     description: `${site.address}, ${site.city}. Телефон ${site.phones[0]}.`,
+    index: true,
+  },
+  {
+    path: '/oferta',
+    title: 'Договір публічної оферти — DAKH',
+    description: PUBLIC_OFFER_NOTICE,
     index: true,
   },
   {

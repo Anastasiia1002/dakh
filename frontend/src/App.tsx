@@ -47,6 +47,9 @@ export default function App() {
         {publicOfferPublished(PUBLIC_OFFER_DOCUMENT) ? (
           <Route path={PUBLIC_OFFER_PATH} element={<PublicOfferPage document={PUBLIC_OFFER_DOCUMENT} />} />
         ) : null}
+        {publicOfferPublished(PUBLIC_OFFER_DOCUMENT) ? (
+          <Route path={`${PUBLIC_OFFER_PATH}/`} element={<PublicOfferPage document={PUBLIC_OFFER_DOCUMENT} />} />
+        ) : null}
         <Route path="/prozhivannya" element={<Navigate to="/rooms" replace />} />
         <Route path="/prozhivannya/:slug" element={<Navigate to="/rooms" replace />} />
         <Route path="/spa" element={<Navigate to="/menu" replace />} />
