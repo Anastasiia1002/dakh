@@ -331,7 +331,7 @@ describe('catalog screens', () => {
   })
 
   it('keeps the restaurant hall and shifts the crop toward the tables', () => {
-    const html = markup(createElement(MenuPage))
+    const html = markup(createElement(MemoryRouter, null, createElement(MenuPage)))
     assert.match(html, /dakh-restaurant-hall-800\.webp/)
     assert.match(html, /object-cover/)
     assert.match(html, /object-\[center_80%\]/)

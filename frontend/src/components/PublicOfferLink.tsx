@@ -27,7 +27,8 @@ export function PublicOfferReference({
   if (!publicOfferPublished(document)) return null
   return (
     <p className={className || 'text-sm leading-relaxed'}>
-      <PublicOfferLink document={document} />
+      Базова редакція:{' '}
+      <PublicOfferLink document={document} className="font-medium text-clay underline underline-offset-4" />.
     </p>
   )
 }
