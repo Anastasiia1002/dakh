@@ -6,5 +6,7 @@ Disallow: /moie-bronyuvannya
 Disallow: /dakh/moie-bronyuvannya
 Disallow: /my-booking
 Disallow: /dakh/my-booking
+Disallow: /review
+Disallow: /dakh/review
 
 Sitemap: https://anastasiia1002.github.io/dakh/sitemap.xml

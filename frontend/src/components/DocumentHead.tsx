@@ -9,6 +9,7 @@ import {
   normalizePublicPath,
   publicSiteOrigin,
   seoForPath,
+  sharePath,
   type PublicSeoRoute,
 } from '../lib/seo'
 
@@ -50,7 +51,7 @@ export function DocumentHead() {
   const seo =
     override && normalizePublicPath(override.path) === normalizePublicPath(pathname) ? override : routeSeo
   const origin = publicSiteOrigin()
-  const canonical = canonicalUrl(pathname, origin, canonicalBase(origin))
+  const canonical = canonicalUrl(sharePath(pathname), origin, canonicalBase(origin))
   const image = seo.image || DEFAULT_SHARE_IMAGE
 
   useEffect(() => {

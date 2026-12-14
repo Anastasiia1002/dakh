@@ -14,6 +14,7 @@ const ContactPage = lazy(async () => ({ default: (await import('./pages/ContactP
 const MenuPage = lazy(async () => ({ default: (await import('./pages/MenuPage')).MenuPage }))
 const MyBookingPage = lazy(async () => ({ default: (await import('./pages/MyBookingPage')).MyBookingPage }))
 const RoomPage = lazy(async () => ({ default: (await import('./pages/RoomPage')).RoomPage }))
+const ReviewInvitationPage = lazy(async () => ({ default: (await import('./pages/ReviewInvitationPage')).ReviewInvitationPage }))
 
 function LegacyRedirect() {
   const location = useLocation()
@@ -44,6 +45,7 @@ export default function App() {
         <Route path="/moie-bronyuvannya" element={<MyBookingPage />} />
         <Route path="/my-booking" element={<Navigate to="/moie-bronyuvannya" replace />} />
         <Route path="/kontakty" element={<ContactPage />} />
+        <Route path="/review/:token" element={<ReviewInvitationPage />} />
         {publicOfferPublished(PUBLIC_OFFER_DOCUMENT) ? (
           <Route path={PUBLIC_OFFER_PATH} element={<PublicOfferPage document={PUBLIC_OFFER_DOCUMENT} />} />
         ) : null}
