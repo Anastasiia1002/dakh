@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Spot } from '../components/BrandMarks'
 import { CatalogState } from '../components/CatalogState'
+import { PublishedReviews } from '../components/PublishedReviews'
 import { VisitSection } from '../components/VisitSection'
 import { Photo } from '../components/Photo'
 import { RoomCard } from '../components/RoomCard'
@@ -97,6 +98,7 @@ export function HomePage() {
         </div>
       </section>
 
+      <PublishedReviews />
       <VisitSection />
     </>
   )

@@ -68,7 +68,7 @@ export const PUBLIC_SEO_ROUTES: PublicSeoRoute[] = [
   },
 ]
 
-export const NOINDEX_PATH_PREFIXES = ['/bronuvannya/pidtverdzhennya', '/moie-bronyuvannya', '/my-booking']
+export const NOINDEX_PATH_PREFIXES = ['/bronuvannya/pidtverdzhennya', '/moie-bronyuvannya', '/my-booking', '/review']
 
 /** Strip trailing slashes so `/rooms/` matches the listing, not a room detail. */
 export function normalizePublicPath(pathname: string) {
@@ -80,6 +80,14 @@ export function normalizePublicPath(pathname: string) {
 
 export function seoForPath(pathname: string): PublicSeoRoute {
   const path = normalizePublicPath(pathname)
+  if (path === '/review' || path.startsWith('/review/')) {
+    return {
+      path,
+      title: 'Відгук — DAKH',
+      description: 'Особисте запрошення залишити відгук. Не для пошуку.',
+      index: false,
+    }
+  }
   if (NOINDEX_PATH_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) {
     return {
       path,
@@ -145,6 +153,13 @@ export function publicSiteOrigin(raw = import.meta.env?.VITE_PUBLIC_SITE_ORIGIN)
 export function canonicalBase(origin = publicSiteOrigin(), deploymentBase = import.meta.env?.BASE_URL ?? '/') {
   if (origin === GITHUB_PAGES_ORIGIN) return GITHUB_PAGES_BASE
   return deploymentBase.endsWith('/') ? deploymentBase : `${deploymentBase}/`
+}
+
+/** Invitation tokens stay in the address bar and out of canonical and social URLs. */
+export function sharePath(pathname: string) {
+  const path = normalizePublicPath(pathname)
+  if (path === '/review' || path.startsWith('/review/')) return '/review'
+  return path
 }
 
 export function canonicalUrl(
