@@ -4,16 +4,19 @@ import { toPublicAccommodationSlug, type AccommodationCategory } from '../src/li
 import { knownDetailPaths } from '../src/lib/catalog/publicSlugs.ts'
 import { catalogCoverPreload, heroPreload, listingHeroPreload } from '../src/lib/localPhoto.ts'
 import {
-  DEFAULT_SHARE_IMAGE,
   GITHUB_PAGES_ORIGIN,
+  NOT_FOUND_SEO,
   PUBLIC_SEO_ROUTES,
   canonicalBase,
   canonicalUrl,
-  hotelJsonLd,
   resolvePublicOrigin,
+  robotsContent,
+  robotsTxt,
   seoForDetail,
   seoForPath,
+  shareImageUrl,
   sitemapLocations,
+  structuredDataForPath,
   type PublicSeoRoute,
 } from '../src/lib/seo.ts'
 import { resolveSiteBase } from '../src/lib/siteBase.ts'
@@ -21,7 +24,17 @@ import type { PublicAccommodation } from '../src/lib/publicBooking/types.ts'
 
 const dist = 'dist'
 const index = readFileSync(join(dist, 'index.html'), 'utf8')
-const origin = resolvePublicOrigin(process.env.VITE_PUBLIC_SITE_ORIGIN) || GITHUB_PAGES_ORIGIN
+const origin =
+  resolvePublicOrigin(process.env.VITE_PUBLIC_SITE_ORIGIN) ||
+  (process.env.VERCEL === '1'
+    ? resolvePublicOrigin(
+        process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
+          ? `https://${(process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || '').replace(/^https?:\/\//, '')}`
+          : '',
+      )
+    : '') ||
+  GITHUB_PAGES_ORIGIN
+const allowIndexing = process.env.VITE_ALLOW_INDEXING === 'true'
 const deploymentBase = resolveSiteBase({
   DAKH_SITE_BASE: process.env.DAKH_SITE_BASE,
   VERCEL: process.env.VERCEL,
@@ -38,11 +51,12 @@ function applySeo(
   options: {
     seo?: PublicSeoRoute
     cover?: CoverFiles
+    detail?: { name: string; maxGuests: number; description: string; image?: string }
   } = {},
 ) {
   const seo = options.seo ?? seoForPath(pathname)
-  const robots = seo.index ? 'index,follow' : 'noindex,nofollow'
-  const image = seo.image?.startsWith('https://') ? seo.image : DEFAULT_SHARE_IMAGE
+  const robots = robotsContent(seo.index, allowIndexing)
+  const image = seo.image?.startsWith('https://') ? seo.image : shareImageUrl(origin, shareBase)
   const canonical = canonicalUrl(pathname, origin, shareBase)
   let next = html
     .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(seo.title)}</title>`)
@@ -51,14 +65,12 @@ function applySeo(
     .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${escapeHtml(seo.title)}" />`)
     .replace(/<meta\s+property="og:image"\s+content="[^"]*"\s*\/>/, `<meta property="og:image" content="${escapeHtml(image)}" />`)
     .replace(/<meta name="twitter:image" content="[^"]*" \/>/, `<meta name="twitter:image" content="${escapeHtml(image)}" />`)
+    .replace(/<meta name="robots" content="[^"]*" \/>/, `<meta name="robots" content="${robots}" />`)
   if (!next.includes('rel="canonical"')) {
     next = next.replace('</title>', `</title>\n    <link rel="canonical" href="${canonical}" />`)
   }
-  next = next.replace(
-    '</head>',
-    `    <meta property="og:url" content="${canonical}" />\n    <meta name="robots" content="${robots}" />\n  </head>`,
-  )
-  const jsonLd = JSON.stringify(hotelJsonLd(canonicalUrl('/', origin, shareBase))).replace(/</g, '\\u003c')
+  next = next.replace('</head>', `    <meta property="og:url" content="${canonical}" />\n  </head>`)
+  const jsonLd = JSON.stringify(structuredDataForPath(pathname, options.detail, origin, shareBase)).replace(/</g, '\\u003c')
   if (next.includes('id="dakh-hotel-jsonld"')) {
     next = next.replace(/<script id="dakh-hotel-jsonld" type="application\/ld\+json">[\s\S]*?<\/script>/, `<script id="dakh-hotel-jsonld" type="application/ld+json">${jsonLd}</script>`)
   } else {
@@ -69,6 +81,19 @@ function applySeo(
     const tag = `    <link rel="preload" as="image" type="image/webp" href="${preload.href}" imagesrcset="${preload.imagesrcset}" imagesizes="${preload.imagesizes}" fetchpriority="high" />\n`
     if (!next.includes(preload.href)) {
       next = next.replace('</title>', `</title>\n${tag}`)
+    }
+    next = next.replace(
+      '<div id="root"></div>',
+      `<img id="dakh-lcp-hero" class="dakh-lcp-hero" src="${preload.href}" srcset="${preload.imagesrcset}" sizes="${preload.imagesizes}" alt="DAKH серед карпатського лісу" width="800" height="1200" fetchpriority="high" decoding="async" />\n    <script>(function(){var p=location.pathname.replace(/\\/+$/,"")||"/";if(p!=="/"&&p!=="/dakh"){var n=document.getElementById("dakh-lcp-hero");if(n)n.remove();}})();</script>\n    <div id="root"></div>`,
+    )
+    if (!next.includes('.dakh-lcp-hero')) {
+      next = next.replace(
+        '</head>',
+        `    <style>
+      .dakh-lcp-hero { position: absolute; inset: 0 auto auto 0; z-index: 0; width: 100%; height: 92svh; object-fit: cover; object-position: 50% 58%; pointer-events: none; }
+      body:has(#root main) .dakh-lcp-hero { visibility: hidden; }
+    </style>\n  </head>`,
+      )
     }
   }
   if (pathname === '/bronuvannya') {
@@ -175,7 +200,16 @@ for (const path of detailPaths(catalog)) {
   const seo = item
     ? seoForDetail(path, { ...item, image: item.cover?.url })
     : seoForPath(path)
-  writeRoute(path, applySeo(index, path, { seo, cover }))
+  writeRoute(
+    path,
+    applySeo(index, path, {
+      seo,
+      cover,
+      detail: item
+        ? { name: item.name, maxGuests: item.maxGuests, description: item.description, image: item.cover?.url }
+        : undefined,
+    }),
+  )
 }
 
 const sitemapPaths = [...PUBLIC_SEO_ROUTES.map((route) => route.path), ...detailPaths(catalog)]
@@ -184,6 +218,8 @@ writeFileSync(
   join(dist, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`,
 )
+writeFileSync(join(dist, 'robots.txt'), robotsTxt(origin, shareBase, allowIndexing))
+writeFileSync(join(dist, '404.html'), applySeo(index, '/404', { seo: { ...NOT_FOUND_SEO, path: '/404' } }))
 
 console.log(
   `Wrote public HTML shells for indexable routes and ${knownDetailPaths().length} detail pages (${writtenCovers.size} sized covers)`,

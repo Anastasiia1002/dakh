@@ -5,7 +5,7 @@ export function ResumeBookingLink() {
   const draft = readBookingDraft()
   if (!draftIsResumable(draft) || !draft) return null
   return (
-    <p className="mt-4 text-sm text-wood/70">
+    <p className="mt-4 text-sm text-wood/80">
       Є незавершене бронювання.{' '}
       <Link to={resumeBookingHref(draft)} className="text-clay underline decoration-clay/40 underline-offset-4">
         Продовжити бронювання

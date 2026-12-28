@@ -2,14 +2,16 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { useLocation } from 'react-router-dom'
 import { heroPreload, listingHeroPreload } from '../lib/localPhoto'
 import {
-  DEFAULT_SHARE_IMAGE,
+  breadcrumbJsonLd,
   canonicalBase,
   canonicalUrl,
-  hotelJsonLd,
   normalizePublicPath,
   publicSiteOrigin,
+  robotsContent,
   seoForPath,
+  shareImageUrl,
   sharePath,
+  structuredDataForPath,
   type PublicSeoRoute,
 } from '../lib/seo'
 
@@ -44,6 +46,16 @@ function usePageSeo() {
   )
 }
 
+function breadcrumbsFor(pathname: string, title: string) {
+  const path = sharePath(pathname)
+  if (path === '/' || path === '/404') return null
+  const items = [{ name: 'Головна', path: '/' }]
+  if (path.startsWith('/rooms/')) items.push({ name: 'Номери', path: '/rooms' })
+  if (path.startsWith('/houses/')) items.push({ name: 'Будиночки', path: '/houses' })
+  items.push({ name: title.replace(/ — DAKH.*$/, ''), path })
+  return breadcrumbJsonLd(items)
+}
+
 export function DocumentHead() {
   const { pathname } = useLocation()
   const override = usePageSeo()
@@ -52,12 +64,13 @@ export function DocumentHead() {
     override && normalizePublicPath(override.path) === normalizePublicPath(pathname) ? override : routeSeo
   const origin = publicSiteOrigin()
   const canonical = canonicalUrl(sharePath(pathname), origin, canonicalBase(origin))
-  const image = seo.image || DEFAULT_SHARE_IMAGE
+  const image = seo.image || shareImageUrl(origin, canonicalBase(origin))
+  const robots = robotsContent(seo.index)
 
   useEffect(() => {
     document.title = seo.title
     upsertMeta('meta[name="description"]', { name: 'description', content: seo.description })
-    upsertMeta('meta[name="robots"]', { name: 'robots', content: seo.index ? 'index,follow' : 'noindex,nofollow' })
+    upsertMeta('meta[name="robots"]', { name: 'robots', content: robots })
     upsertMeta('meta[property="og:title"]', { property: 'og:title', content: seo.title })
     upsertMeta('meta[property="og:description"]', { property: 'og:description', content: seo.description })
     upsertMeta('meta[property="og:type"]', { property: 'og:type', content: 'website' })
@@ -79,7 +92,20 @@ export function DocumentHead() {
       json.setAttribute('type', 'application/ld+json')
       document.head.appendChild(json)
     }
-    json.textContent = JSON.stringify(hotelJsonLd())
+    json.textContent = JSON.stringify(structuredDataForPath(pathname))
+    const crumbs = breadcrumbsFor(pathname, seo.title)
+    let crumbNode = document.getElementById('dakh-breadcrumb-jsonld')
+    if (crumbs) {
+      if (!crumbNode) {
+        crumbNode = document.createElement('script')
+        crumbNode.id = 'dakh-breadcrumb-jsonld'
+        crumbNode.setAttribute('type', 'application/ld+json')
+        document.head.appendChild(crumbNode)
+      }
+      crumbNode.textContent = JSON.stringify(crumbs)
+    } else if (crumbNode) {
+      crumbNode.remove()
+    }
     const existing = document.getElementById('dakh-hero-preload')
     const listing = seo.path === '/rooms' ? 'rooms' : seo.path === '/houses' ? 'houses' : null
     const preload =
@@ -102,7 +128,7 @@ export function DocumentHead() {
     } else if (existing) {
       existing.remove()
     }
-  }, [canonical, image, seo.description, seo.index, seo.path, seo.title])
+  }, [canonical, image, pathname, robots, seo.description, seo.index, seo.path, seo.title])
 
   return null
 }

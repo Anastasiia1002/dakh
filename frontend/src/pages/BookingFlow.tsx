@@ -731,12 +731,12 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
     <section className={hideIntro ? 'contents' : 'space-y-7'}>
       {hideIntro ? null : (
         <header className="max-w-xl">
-          <p className="text-sm font-medium tracking-[0.14em] uppercase text-clay/90">Простір для відпочинку</p>
+          <p className="text-sm font-medium tracking-[0.14em] uppercase text-clay">Простір для відпочинку</p>
           <h1 className="mt-1 font-display text-[2.35rem] leading-[1.08] text-clay sm:text-[2.7rem]">Бронювання</h1>
           {!bookingEnabled ? (
-            <p className="mt-4 max-w-xl text-sm text-wood/70">{BOOKING_DISABLED_COPY}</p>
+            <p className="mt-4 max-w-xl text-sm text-wood/80">{BOOKING_DISABLED_COPY}</p>
           ) : (
-            <p className="mt-2 text-[0.95rem] text-wood/60">Кілька коротких кроків — і заявка вже у просторі для відпочинку.</p>
+            <p className="mt-2 text-[0.95rem] text-wood/80">Кілька коротких кроків — і заявка вже у просторі для відпочинку.</p>
           )}
         </header>
       )}
@@ -752,7 +752,7 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
             {displayQuote && !roomRejected && !checkingIdentity ? (
               <span className="shrink-0 tabular-nums text-wood">{formatMoneyAmount(displayQuote.totalAmount)}</span>
             ) : (
-              <span className="shrink-0 text-wood/50">Разом пізніше</span>
+              <span className="shrink-0 text-wood/80">Разом пізніше</span>
             )}
           </summary>
           <div className="mt-4 border-t border-wood/10 pt-4">{review}</div>
@@ -855,7 +855,7 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
           ) : null}
 
           {wizard === 'extras' && bookingEnabled && extrasNotice ? (
-            <p className="text-sm text-wood/70" role="status">
+            <p className="text-sm text-wood/80" role="status">
               {extrasNotice}
             </p>
           ) : null}
@@ -880,7 +880,7 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
                 setExtrasSkipped(false)
               }}
             />
-            <p className="mt-4 text-sm text-wood/70">Додаткові послуги можна не обирати.</p>
+            <p className="mt-4 text-sm text-wood/80">Додаткові послуги можна не обирати.</p>
             <WizardNav onBack={goBack} onNext={goNext} nextLabel="Далі" />
             </>
           ) : null}
@@ -950,7 +950,7 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
                 />
               </div>
             ) : null}
-            <p className="mt-8 text-sm text-wood/70">Надішлемо код на вашу пошту для підтвердження бронювання.</p>
+            <p className="mt-8 text-sm text-wood/80">Надішлемо код на вашу пошту для підтвердження бронювання.</p>
             <button
               type="submit"
               disabled={bookDisabled || submitArmed}
@@ -960,7 +960,7 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
               {sending || submitArmed ? 'Надсилаємо…' : 'Забронювати'}
             </button>
             {submitBlockReason ? (
-              <p className="mt-3 hidden text-sm text-wood/70 md:block" id="booking-submit-reason">
+              <p className="mt-3 hidden text-sm text-wood/80 md:block" id="booking-submit-reason">
                 {submitBlockReason}
               </p>
             ) : null}
@@ -998,7 +998,7 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
                   }}
                 />
               ) : checkout.step === 'looking_up' ? (
-                <p className="text-sm text-wood/70" role="status">
+                <p className="text-sm text-wood/80" role="status">
                   Шукаємо підтвердження на сервері…
                 </p>
               ) : checkout.step === 'verify' || checkout.step === 'confirming' ? (
@@ -1046,7 +1046,7 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
                   <h2 id="booking-active-heading" className={bookingHeading}>
                     Підтвердіть бронювання
                   </h2>
-                  <p className="mt-3 text-sm text-wood/70">Надішлемо код на вашу пошту для підтвердження бронювання.</p>
+                  <p className="mt-3 text-sm text-wood/80">Надішлемо код на вашу пошту для підтвердження бронювання.</p>
                   {checkout.error ? (
                     <p className="mt-4 text-sm text-clay" role="alert">
                       {checkout.error}
@@ -1068,12 +1068,12 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
         <aside className={`${summaryPanel} hidden h-fit md:sticky md:top-28 md:col-span-5 md:block`}>
           {review}
           {bookingEnabled && boundToHandoff && handoff?.preview && (checkingIdentity || search.quoteStatus === 'loading') ? (
-            <p className="mt-4 text-sm text-wood/60">
+            <p className="mt-4 text-sm text-wood/80">
               Попередня сума {formatMoneyAmount(handoff.preview.totalAmount)} ще перевіряється.
             </p>
           ) : null}
           {!bookingEnabled ? (
-            <p className="mt-8 text-sm leading-relaxed text-wood/70" role="status">
+            <p className="mt-8 text-sm leading-relaxed text-wood/80" role="status">
               {BOOKING_DISABLED_COPY}
             </p>
           ) : !quoteReady && search.quote ? (
@@ -1105,9 +1105,9 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
                   : requestedRoomLabel || 'Оберіть помешкання'}
               </p>
               {wizard === 'contacts' && (offerError || submitBlockReason) ? (
-                <p className="text-xs leading-snug text-wood/70">{offerError || submitBlockReason}</p>
+                <p className="text-xs leading-snug text-wood/80">{offerError || submitBlockReason}</p>
               ) : displayQuote && !roomRejected && !checkingIdentity ? (
-                <p className="text-sm tabular-nums text-wood/70">{formatMoneyAmount(displayQuote.totalAmount)}</p>
+                <p className="text-sm tabular-nums text-wood/80">{formatMoneyAmount(displayQuote.totalAmount)}</p>
               ) : null}
             </div>
             <button

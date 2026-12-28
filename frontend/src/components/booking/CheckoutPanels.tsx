@@ -72,13 +72,13 @@ export function OtpPanel({
       <h2 id="booking-active-heading" className={bookingHeading}>
         Підтвердіть бронювання
       </h2>
-      <p className="mt-3 text-sm text-wood/70">
+      <p className="mt-3 text-sm text-wood/80">
         Код надіслано на <span className="font-medium text-wood">{email || 'вказану пошту'}</span>. Бронювання ще не
         створено.
       </p>
       {editing ? (
         <div className="mt-4">
-          <label className="block text-sm font-medium text-wood/70">
+          <label className="block text-sm font-medium text-wood/80">
             Нова пошта
             <input
               type="email"
@@ -110,7 +110,7 @@ export function OtpPanel({
           Виправити пошту
         </button>
       )}
-      <label className="mt-6 block text-sm font-medium text-wood/70">
+      <label className="mt-6 block text-sm font-medium text-wood/80">
         Код з листа
         <input
           type="text"
@@ -130,7 +130,7 @@ export function OtpPanel({
         />
       </label>
       {otpExpiresAt ? (
-        <p className="mt-2 text-[0.72rem] text-wood/50">Код дійсний до {new Date(otpExpiresAt).toLocaleTimeString('uk-UA')}</p>
+        <p className="mt-2 text-[0.72rem] text-wood/80">Код дійсний до {new Date(otpExpiresAt).toLocaleTimeString('uk-UA')}</p>
       ) : null}
       {error ? (
         <p className="mt-3 text-sm text-clay" role="alert">
@@ -178,7 +178,7 @@ export function PriceChangePanel({
         {error || 'Ціна змінилася. Підтвердіть нову суму, якщо згодні.'}
       </p>
       {previousTotal && previousTotal !== quote.totalAmount ? (
-        <p className="mt-3 text-sm text-wood/60">Було {formatMoneyAmount(previousTotal)}</p>
+        <p className="mt-3 text-sm text-wood/80">Було {formatMoneyAmount(previousTotal)}</p>
       ) : null}
       <div className="mt-4">
         <PriceSummary quote={quote} />
@@ -233,7 +233,7 @@ export function RoomOptions({
   const presentation = roomListPresentation({ searchable, status, error, place })
   if (presentation.state === 'need-dates' || presentation.state === 'loading') {
     return (
-      <p className="mt-6 rounded-2xl border border-wood/12 bg-linen px-4 py-4 text-sm text-wood/70" role="status">
+      <p className="mt-6 rounded-2xl border border-wood/12 bg-linen px-4 py-4 text-sm text-wood/80" role="status">
         {presentation.message}
       </p>
     )
@@ -247,7 +247,7 @@ export function RoomOptions({
   }
   if (presentation.state === 'empty') {
     return (
-      <p className="mt-6 rounded-2xl border border-dashed border-wood/25 bg-linen px-4 py-4 text-sm text-wood/70" role="status">
+      <p className="mt-6 rounded-2xl border border-dashed border-wood/25 bg-linen px-4 py-4 text-sm text-wood/80" role="status">
         {presentation.message}
       </p>
     )
@@ -267,7 +267,7 @@ export function RoomOptions({
       {sections.map((section) => (
         <div key={section.key}>
           {section.label ? (
-            <p className="text-[0.7rem] font-medium tracking-[0.14em] uppercase text-wood/55">{section.label}</p>
+            <p className="text-[0.7rem] font-medium tracking-[0.14em] uppercase text-wood/80">{section.label}</p>
           ) : null}
           <div
             className={`grid gap-5 sm:grid-cols-2 ${section.label ? 'mt-3' : ''}`}
@@ -309,13 +309,13 @@ export function RoomOptions({
                         className="absolute inset-0 h-full w-full"
                       />
                     ) : (
-                      <span className="flex h-full w-full items-end px-4 py-3 text-[0.62rem] font-medium tracking-[0.12em] uppercase text-wood/55">
+                      <span className="flex h-full w-full items-end px-4 py-3 text-[0.62rem] font-medium tracking-[0.12em] uppercase text-wood/80">
                         {roomKindLabel(room.kind)}
                       </span>
                     )}
                     <span
                       className={`absolute right-3 top-3 bg-linen/95 px-2 py-1 text-[0.62rem] tracking-[0.14em] uppercase ${
-                        selected ? 'text-clay' : 'text-wood/55'
+                        selected ? 'text-clay' : 'text-wood/80'
                       }`}
                     >
                       {roomOptionMark(selected)}
@@ -326,17 +326,17 @@ export function RoomOptions({
                     <span className="mt-1 block font-display text-2xl leading-[1.12]">
                       {roomLabel?.(room) ?? publicRoomLabel(room.name, room.kind)}
                     </span>
-                    <span className="mt-2 block text-sm text-wood/70">
+                    <span className="mt-2 block text-sm text-wood/80">
                       до {room.maxGuests} {room.maxGuests === 1 ? 'гостя' : 'гостей'} · вільних {room.availableCount}
                     </span>
                     {priced && room.nightlyStartingPrice ? (
                       <span className="mt-3 block font-display text-2xl text-clay">
                         від {formatMoneyAmount(room.nightlyStartingPrice)}
-                        <span className="ml-1 text-sm font-sans font-normal tracking-normal text-wood/55">/ доба</span>
+                        <span className="ml-1 text-sm font-sans font-normal tracking-normal text-wood/80">/ доба</span>
                       </span>
                     ) : null}
                     {lengthStayTermsCopy(lengthStayOffers, room.kind).map((term) => (
-                      <span key={term} className="mt-1 block text-[0.72rem] text-wood/60">
+                      <span key={term} className="mt-1 block text-[0.72rem] text-wood/80">
                         {term}
                       </span>
                     ))}
@@ -348,7 +348,7 @@ export function RoomOptions({
         </div>
       ))}
       {emptyHouses ? (
-        <p className="border border-dashed border-wood/30 bg-linen px-4 py-4 text-sm text-wood/70" role="status">
+        <p className="border border-dashed border-wood/30 bg-linen px-4 py-4 text-sm text-wood/80" role="status">
           {emptyHousesCopy}
         </p>
       ) : null}
@@ -368,14 +368,14 @@ export function RatePlanOptions({
   onSelect: (ratePlanId: string) => void
 }) {
   if (availabilityStatus === 'loading') {
-    return <p className="mt-6 text-sm text-wood/60">Шукаємо тарифи…</p>
+    return <p className="mt-6 text-sm text-wood/80">Шукаємо тарифи…</p>
   }
   if (!room) {
-    return <p className="mt-6 text-sm text-wood/60">Спочатку оберіть номер або будиночок.</p>
+    return <p className="mt-6 text-sm text-wood/80">Спочатку оберіть номер або будиночок.</p>
   }
   if (room.ratePlans.length === 0) {
     return (
-      <p className="mt-6 text-sm text-wood/70">
+      <p className="mt-6 text-sm text-wood/80">
         Для цього розміщення на обрані дати немає доступного тарифу. Ціну не рахуємо і заявку надіслати
         не можна.
       </p>
@@ -400,7 +400,7 @@ export function RatePlanOptions({
             className="sr-only"
           />
           <span className="block font-medium">{publicPlanTitle(plan)}</span>
-          <span className="mt-1 block text-sm text-wood/60">
+          <span className="mt-1 block text-sm text-wood/80">
             {rateTypeLabel(plan.type)}
             {isBookingEnabled() && authoritativeStayTotal(plan)
               ? ` · попередньо ${formatMoneyAmount(plan.totalAmount)}`
@@ -471,7 +471,7 @@ export function QuoteSummary({
     return (
       <div className="mt-6 text-sm">
         {roomName ? <p className="font-medium">{roomName}</p> : null}
-        <p className={roomName ? 'mt-2 text-wood/60' : 'text-wood/60'}>Оберіть заїзд і виїзд.</p>
+        <p className={roomName ? 'mt-2 text-wood/80' : 'text-wood/80'}>Оберіть заїзд і виїзд.</p>
       </div>
     )
   }
@@ -480,7 +480,7 @@ export function QuoteSummary({
       return (
         <div className="mt-6 text-sm">
           {roomName ? <p className="font-medium">{roomName}</p> : null}
-          <p className="mt-2 text-wood/60">Перевіряємо наявність цього розміщення…</p>
+          <p className="mt-2 text-wood/80">Перевіряємо наявність цього розміщення…</p>
         </div>
       )
     }
@@ -493,7 +493,7 @@ export function QuoteSummary({
     }
     if (fitNote) {
       return (
-        <div className="mt-6 text-sm leading-relaxed text-wood/70">
+        <div className="mt-6 text-sm leading-relaxed text-wood/80">
           {roomName ? <p className="font-medium">{roomName}</p> : null}
           <p className={roomName ? 'mt-2' : undefined}>
             {formatDate(checkIn)} — {formatDate(checkOut)} · {nights} н. · {guests}
@@ -505,7 +505,7 @@ export function QuoteSummary({
     }
     if (availabilityStatus === 'empty') {
       return (
-        <p className="mt-6 text-sm text-wood/70">
+        <p className="mt-6 text-sm text-wood/80">
           На обрані дати немає доступних пропозицій. Спробуйте інший період.
         </p>
       )
@@ -513,13 +513,13 @@ export function QuoteSummary({
     return (
       <div className="mt-6 text-sm">
         {roomName ? <p className="font-medium">{roomName}</p> : null}
-        <p className="mt-2 text-wood/60">{missingRoomCopy}</p>
+        <p className="mt-2 text-wood/80">{missingRoomCopy}</p>
       </div>
     )
   }
   if (room.availableCount < 1 || room.ratePlans.length === 0) {
     return (
-      <div className="mt-6 text-sm leading-relaxed text-wood/70">
+      <div className="mt-6 text-sm leading-relaxed text-wood/80">
         <p className="font-medium">{roomName}</p>
         <p className="mt-2">
           {formatDate(checkIn)} — {formatDate(checkOut)} · {nights} н. · {guestCountLabel(guestCount)}
@@ -539,7 +539,7 @@ export function QuoteSummary({
     const total = authoritativeStayTotal(priced)
     if (!priced || !total) {
       return (
-        <div className="mt-6 text-sm leading-relaxed text-wood/70">
+        <div className="mt-6 text-sm leading-relaxed text-wood/80">
           <p className="font-medium">{roomName}</p>
           <p className="mt-2">
             {formatDate(checkIn)} — {formatDate(checkOut)} · {nights} н. · {guestCountLabel(guestCount)}
@@ -552,22 +552,22 @@ export function QuoteSummary({
       <div className="mt-6 text-sm leading-relaxed">
         <p className="font-medium">{roomName}</p>
         {isGenericStandardPlan({ name: publicPlanTitle(priced), type: priced.type }) ? null : (
-          <p className="mt-1 text-wood/70">{publicPlanTitle(priced)}</p>
+          <p className="mt-1 text-wood/80">{publicPlanTitle(priced)}</p>
         )}
-        <details className="mt-2 text-wood/70">
-          <summary className="cursor-pointer text-[0.72rem] tracking-[0.08em] uppercase text-wood/55">
+        <details className="mt-2 text-wood/80">
+          <summary className="cursor-pointer text-[0.72rem] tracking-[0.08em] uppercase text-wood/80">
             Умови скасування
           </summary>
           <p className="mt-2">{rateConditions(priced.type)}</p>
         </details>
-        <p className="mt-2 text-wood/70">
+        <p className="mt-2 text-wood/80">
           {formatDate(checkIn)} — {formatDate(checkOut)}
         </p>
-        <p className="mt-1 text-wood/70">
+        <p className="mt-1 text-wood/80">
           {guests} · {nights} н. · вільних {room.availableCount}
         </p>
         <p className="mt-6 text-xl font-semibold tabular-nums text-wood">{formatMoneyAmount(total)}</p>
-        <p className="mt-2 text-[0.72rem] text-wood/55">
+        <p className="mt-2 text-[0.72rem] text-wood/80">
           Тестова ціна за обрані дати, {priced.currency}. Це сума з сервера, не орієнтир каталогу і не підтверджене
           бронювання.
         </p>
@@ -575,10 +575,10 @@ export function QuoteSummary({
     )
   }
   if (!plan && !quote) {
-    return <p className="mt-6 text-sm text-wood/60">Підбираємо умови проживання…</p>
+    return <p className="mt-6 text-sm text-wood/80">Підбираємо умови проживання…</p>
   }
   if (quoteStatus === 'loading' && !quote) {
-    return <p className="mt-6 text-sm text-wood/60">Рахуємо вартість…</p>
+    return <p className="mt-6 text-sm text-wood/80">Рахуємо вартість…</p>
   }
   if (quoteStatus === 'error' && !quote) {
     return (
@@ -588,18 +588,18 @@ export function QuoteSummary({
     )
   }
   if (!quote) {
-    return <p className="mt-6 text-sm text-wood/60">Оберіть дати й розміщення.</p>
+    return <p className="mt-6 text-sm text-wood/80">Оберіть дати й розміщення.</p>
   }
 
   return (
     <div className="mt-4 text-sm leading-relaxed">
       {coverFrame}
       <p className="font-medium leading-snug">{roomName}</p>
-        {plan && showPlanTitle ? <p className="mt-1 text-wood/70">{publicPlanTitle(plan)}</p> : null}
-      <p className="mt-2 text-wood/70">
+        {plan && showPlanTitle ? <p className="mt-1 text-wood/80">{publicPlanTitle(plan)}</p> : null}
+      <p className="mt-2 text-wood/80">
         {formatDate(quote.checkIn)} — {formatDate(quote.checkOut)}
       </p>
-      <p className="mt-1 text-wood/70">
+      <p className="mt-1 text-wood/80">
         {guests} · {quote.nights.length} н.
       </p>
       <div className="mt-4 border-t border-wood/10 pt-4">
@@ -607,13 +607,13 @@ export function QuoteSummary({
       </div>
       {plan && cancellation ? (
         <details className="mt-3">
-          <summary className="cursor-pointer text-[0.72rem] tracking-[0.08em] uppercase text-wood/55">
+          <summary className="cursor-pointer text-[0.72rem] tracking-[0.08em] uppercase text-wood/80">
             Умови скасування
           </summary>
-          <p className="mt-2 text-wood/70">{cancellation}</p>
+          <p className="mt-2 text-wood/80">{cancellation}</p>
         </details>
       ) : null}
-      <p className="mt-3 text-[0.72rem] text-wood/55">Це ще не підтверджене бронювання.</p>
+      <p className="mt-3 text-[0.72rem] text-wood/80">Це ще не підтверджене бронювання.</p>
     </div>
   )
 }
@@ -635,11 +635,11 @@ export function GuestFields({
 }) {
   return (
     <div>
-      <p className="mt-2 text-sm text-wood/70">
+      <p className="mt-2 text-sm text-wood/80">
         Ім’я, прізвище і телефон обов’язкові. Для України достатньо номера на 095…, для інших країн почніть з +.
       </p>
       <div className={`mt-6 grid gap-6 ${compact ? '' : 'md:grid-cols-2'}`}>
-        <label className="text-sm font-medium text-wood/70">
+        <label className="text-sm font-medium text-wood/80">
           Ім’я *
           <input
             autoComplete="given-name"
@@ -654,7 +654,7 @@ export function GuestFields({
             </span>
           ) : null}
         </label>
-        <label className="text-sm font-medium text-wood/70">
+        <label className="text-sm font-medium text-wood/80">
           Прізвище *
           <input
             autoComplete="family-name"
@@ -671,7 +671,7 @@ export function GuestFields({
         </label>
       </div>
       <div className="mt-6 grid gap-6">
-        <label className="text-sm font-medium text-wood/70">
+        <label className="text-sm font-medium text-wood/80">
           Телефон *
           <input
             type="tel"
@@ -691,7 +691,7 @@ export function GuestFields({
             </span>
           ) : null}
         </label>
-        <label className="text-sm font-medium text-wood/70">
+        <label className="text-sm font-medium text-wood/80">
           Пошта *
           <input
             type="email"
@@ -709,7 +709,7 @@ export function GuestFields({
             </span>
           ) : null}
         </label>
-        <label className="text-sm font-medium text-wood/70">
+        <label className="text-sm font-medium text-wood/80">
           Коментар
           <textarea
             rows={3}

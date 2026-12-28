@@ -16,7 +16,7 @@ const bookingEnabled = import.meta.env?.VITE_BOOKING_ENABLED === 'true'
 export function HomePage() {
   return (
     <>
-      <section className="photo-grain relative min-h-[92vh]">
+      <section className="photo-grain relative min-h-[92svh]">
         <Photo
           src={images.heroHouses}
           alt="DAKH серед карпатського лісу"
@@ -26,7 +26,7 @@ export function HomePage() {
           className="absolute inset-0 h-full w-full object-[50%_58%]"
         />
         <div className="absolute inset-0 bg-wood/45" />
-        <div className={`relative flex min-h-[92vh] flex-col items-center justify-center pt-24 text-center ${PAGE_SHELL}`}>
+        <div className={`relative flex min-h-[92svh] flex-col items-center justify-center pt-24 text-center ${PAGE_SHELL}`}>
           <p className="kicker text-linen/80">DAKH · Мигове</p>
           <h1 className="-rotate-1 font-display text-5xl leading-[1.05] text-linen md:text-7xl">
             «Вище даху тільки небо»
@@ -76,7 +76,7 @@ export function HomePage() {
       <HomeCatalog category="rooms" empty="Зараз немає опублікованих номерів." />
       <HomeCatalog category="houses" empty="Зараз немає опублікованих будиночків." />
 
-      <section className="photo-grain relative min-h-[70vh]">
+      <section className="photo-grain relative min-h-[70svh]">
         <Photo
           src={images.restaurantHall}
           alt="Зал ресторану DAKH"
@@ -85,7 +85,7 @@ export function HomePage() {
           sizes="100vw"
         />
         <div className="absolute inset-0 bg-wood/35" />
-        <div className={`relative flex min-h-[70vh] flex-col items-start justify-end gap-6 py-20 ${PAGE_SHELL}`}>
+        <div className={`relative flex min-h-[70svh] flex-col items-start justify-end gap-6 py-20 ${PAGE_SHELL}`}>
           <p className="kicker text-linen/80">Ресторан</p>
           <h2 className="-rotate-1 font-display text-5xl text-linen md:text-6xl">«Тут смакують.»</h2>
           <a

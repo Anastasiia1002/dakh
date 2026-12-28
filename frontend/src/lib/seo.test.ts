@@ -4,9 +4,13 @@ import {
   DEFAULT_SHARE_IMAGE,
   GITHUB_PAGES_ORIGIN,
   canonicalUrl,
+  indexingAllowed,
   publicSiteOrigin,
+  robotsContent,
+  robotsTxt,
   seoForDetail,
   seoForPath,
+  sharePath,
   sitemapLocations,
 } from './seo'
 import { mergeStayIntoSearch, stayUrlFromSearch, stayUrlHasRange, stayUrlSearch, withStayUrl } from './publicBooking/stayUrl'
@@ -32,6 +36,8 @@ describe('seo routes', () => {
     assert.equal(seoForPath('/houses/').title, 'Будиночки — DAKH Мигове')
     assert.equal(seoForPath('/bronuvannya/pidtverdzhennya/abc').index, false)
     assert.equal(seoForPath('/moie-bronyuvannya').index, false)
+    assert.equal(seoForPath('/missing-page').index, false)
+    assert.equal(seoForPath('/missing-page').title, 'Сторінку не знайдено — DAKH')
     assert.doesNotMatch(seoForPath('/bronuvannya').description, /Оплату на сайті не приймаємо|Дані з сервера/)
   })
 
@@ -53,6 +59,17 @@ describe('seo routes', () => {
       'https://anastasiia1002.github.io/dakh/rooms',
       'https://anastasiia1002.github.io/dakh/rooms/dakh-room-14-1',
     ])
+  })
+
+  it('keeps UAT hosts out of search until indexing is explicitly allowed', () => {
+    assert.equal(indexingAllowed(''), false)
+    assert.equal(indexingAllowed('true'), true)
+    assert.equal(robotsContent(true, false), 'noindex,nofollow')
+    assert.equal(robotsContent(true, true), 'index,follow')
+    assert.equal(robotsContent(false, true), 'noindex,nofollow')
+    assert.equal(sharePath('/bronuvannya/pidtverdzhennya/secret-token'), '/bronuvannya/pidtverdzhennya')
+    assert.match(robotsTxt('https://dakh-olive.vercel.app', '/', false), /Sitemap: https:\/\/dakh-olive.vercel.app\/sitemap.xml/)
+    assert.doesNotMatch(robotsTxt('https://dakh-olive.vercel.app', '/', false), /github\.io/)
   })
 })
 

@@ -10,7 +10,8 @@
     "build:staging": "tsc -b && vite build --mode staging && tsx scripts/copy-pages-fallback.ts && tsx scripts/write-public-html.ts",
     "lint": "oxlint",
     "test": "tsx --tsconfig tsconfig.tests.json --test src/lib/publicBooking/*.test.ts src/lib/catalog/*.test.ts src/lib/siteBase.test.ts src/lib/ukrainian.test.ts src/lib/contactForm.test.ts src/lib/seo.test.ts src/lib/localPhoto.test.ts src/lib/siteSocials.test.ts src/lib/contactChannels.test.ts src/lib/quotePricing.test.ts src/lib/quickActions.test.ts src/lib/publicOffer.test.ts src/lib/reviews/contract.test.ts",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -21,6 +22,7 @@
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",

@@ -48,7 +48,7 @@ export function RestaurantPage() {
                 className={`aspect-[3/2] w-full rounded-[1.6rem] ${dish.imageClass ?? ''}`}
               />
               <h3 className="mt-5 font-display text-3xl group-hover:text-clay">{dish.name}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-wood/70">{dish.lead}</p>
+              <p className="mt-2 text-sm leading-relaxed text-wood/80">{dish.lead}</p>
             </a>
           ))}
         </div>

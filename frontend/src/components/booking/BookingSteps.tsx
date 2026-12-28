@@ -43,7 +43,7 @@ export function BookingSteps({
                 </span>
                 <span
                   className={`hidden max-w-[6.5rem] truncate text-[0.68rem] font-medium leading-tight sm:block ${
-                    current ? 'text-clay' : done ? 'text-wood' : 'text-wood/35'
+                    current ? 'text-clay' : done ? 'text-wood' : 'text-wood/80'
                   }`}
                 >
                   {step.label}
@@ -59,7 +59,7 @@ export function BookingSteps({
           )
         })}
       </ol>
-      <p className="mt-3 text-sm text-wood/55 sm:hidden">
+      <p className="mt-3 text-sm text-wood/80 sm:hidden">
         Крок {activeIndex + 1} з {steps.length} · {steps[activeIndex]?.label}
       </p>
     </div>

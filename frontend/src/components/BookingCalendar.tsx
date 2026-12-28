@@ -416,7 +416,7 @@ export function BookingCalendar({
           className="flex min-h-14 items-center justify-between gap-4 px-5 py-4 text-left @min-[20rem]:border-r @min-[20rem]:border-[#c4a35a]"
         >
           <span>
-            <span className="block text-[0.68rem] font-medium tracking-[0.14em] uppercase text-wood/55">
+            <span className="block text-[0.68rem] font-medium tracking-[0.14em] uppercase text-wood/80">
               Виберіть дати
             </span>
             <span className="mt-1 block text-sm">{dateLabel}</span>
@@ -432,7 +432,7 @@ export function BookingCalendar({
           className="flex min-h-14 items-center justify-between gap-4 border-t border-[#c4a35a] px-5 py-4 text-left @min-[20rem]:border-t-0"
         >
           <span>
-            <span className="block text-[0.68rem] font-medium tracking-[0.14em] uppercase text-wood/55">
+            <span className="block text-[0.68rem] font-medium tracking-[0.14em] uppercase text-wood/80">
               Виберіть місткість
             </span>
             <span className="mt-1 block text-sm text-balance">{guestLabel}</span>
@@ -526,12 +526,12 @@ export function BookingCalendar({
               detail={hoverDetail(live, hover)}
             />
           ) : (
-            <p className="mt-4 text-[0.72rem] text-wood/50">
+            <p className="mt-4 text-[0.72rem] text-wood/80">
               Минулі дні та перебування довше ніж 30 ночей обрати не можна.
               {loading ? ' Перевіряємо наявність…' : ''}
             </p>
           )}
-          {variant === 'fields' ? null : <p className="mt-1 text-sm text-wood/70">{dateLabel}</p>}
+          {variant === 'fields' ? null : <p className="mt-1 text-sm text-wood/80">{dateLabel}</p>}
       </div>
       ) : null}
 
@@ -567,7 +567,7 @@ export function BookingCalendar({
               {occupancyIssue}
             </p>
           ) : (
-            <p className="mt-3 text-[0.72rem] text-wood/50">
+            <p className="mt-3 text-[0.72rem] text-wood/80">
               Разом {guestCountLabel(guestTotal)}. Одна заявка — одне помешкання.
             </p>
           )}
@@ -668,12 +668,12 @@ function MonthGrid({
             aria-label="Попередній місяць"
             disabled={!canGoBack}
             onClick={onPrev}
-            className="h-9 w-9 shrink-0 text-lg disabled:opacity-20"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-lg disabled:opacity-20"
           >
             ‹
           </button>
         ) : (
-          <span className="h-9 w-9 shrink-0" />
+          <span className="h-11 w-11 shrink-0" />
         )}
         <p className="min-w-0 flex-1 whitespace-nowrap text-center text-base font-medium">
           {formatMonthTitle(year, monthIndex)}
@@ -683,12 +683,12 @@ function MonthGrid({
             type="button"
             aria-label="Наступний місяць"
             onClick={onNext}
-            className={`h-9 w-9 shrink-0 text-lg ${narrowNextOnly ? 'invisible' : ''}`}
+            className={`inline-flex h-11 w-11 shrink-0 items-center justify-center text-lg ${narrowNextOnly ? 'invisible' : ''}`}
           >
             ›
           </button>
         ) : (
-          <span className="h-9 w-9 shrink-0" />
+          <span className="h-11 w-11 shrink-0" />
         )}
       </div>
       <div className="grid grid-cols-7 text-center">
@@ -916,7 +916,7 @@ function CalendarLegend({
         : detail || capacityNote || 'Виїзд можна поставити на ранок наступного бронювання. Ця ніч у проживання не входить.'
   return (
     <div className="mt-4">
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[0.72rem] text-wood/70">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[0.72rem] text-wood/80">
         <li className="flex items-center gap-2">
           <span className="font-semibold text-wood" aria-hidden="true">
             12
@@ -930,13 +930,13 @@ function CalendarLegend({
           Зайнято
         </li>
         <li className="flex items-center gap-2">
-          <span className="font-medium text-wood/35" aria-hidden="true">
+          <span className="font-medium text-wood/80" aria-hidden="true">
             12
           </span>
           Недоступно
         </li>
       </ul>
-      <p className="mt-2 text-[0.72rem] text-wood/60" role={status === 'error' ? 'alert' : 'status'}>
+      <p className="mt-2 text-[0.72rem] text-wood/80" role={status === 'error' ? 'alert' : 'status'}>
         {message}
         {loadingQuote && status === 'ready' ? ' Уточнюємо ціну…' : ''}
       </p>
@@ -973,7 +973,7 @@ function DateField({
         onClick={onClick}
         className={`${siteField} flex items-center justify-between gap-3 text-left`}
       >
-        <span className={value ? '' : 'text-wood/35'}>{value ? fieldDate(value) : 'дд.мм.рррр'}</span>
+        <span className={value ? '' : 'text-wood/80'}>{value ? fieldDate(value) : 'дд.мм.рррр'}</span>
         <CalendarIcon />
       </button>
     </label>
@@ -1015,7 +1015,7 @@ function CountField({
 
 function CalendarIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-wood/55" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-wood/80" fill="none" aria-hidden="true">
       <rect x="3.5" y="5" width="17" height="15" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
       <path d="M3.5 9.5 H20.5 M8 3.5 V7 M16 3.5 V7" stroke="currentColor" strokeWidth="1.4" />
     </svg>
@@ -1024,7 +1024,7 @@ function CalendarIcon() {
 
 function PersonIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-wood/55" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-wood/80" fill="none" aria-hidden="true">
       <circle cx="12" cy="8" r="3.2" stroke="currentColor" strokeWidth="1.4" />
       <path d="M5 19.5 C6.2 15.8 8.6 14 12 14 C15.4 14 17.8 15.8 19 19.5" stroke="currentColor" strokeWidth="1.4" />
     </svg>

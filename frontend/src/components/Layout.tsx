@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { site } from '../data/catalog'
 import { categoryLabel } from '../lib/catalog/categories'
+import { trapTabKey } from '../lib/focusTrap'
 import { DocumentHead } from './DocumentHead'
 import { DakhLogo } from './BrandMarks'
 import { PublicOfferLink } from './PublicOfferLink'
@@ -96,11 +97,16 @@ export function Layout() {
 
   useEffect(() => {
     if (!open) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     menuRef.current?.querySelector<HTMLElement>('a, button')?.focus()
     function onKey(event: KeyboardEvent) {
-      if (event.key !== 'Escape') return
-      setOpen(false)
-      menuButtonRef.current?.focus()
+      if (event.key === 'Escape') {
+        setOpen(false)
+        menuButtonRef.current?.focus()
+        return
+      }
+      if (menuRef.current) trapTabKey(event, menuRef.current)
     }
     function onPointerDown(event: PointerEvent) {
       const target = event.target
@@ -116,6 +122,7 @@ export function Layout() {
     document.addEventListener('pointerdown', onPointerDown)
     desktop.addEventListener('change', closeOnDesktop)
     return () => {
+      document.body.style.overflow = previousOverflow
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('pointerdown', onPointerDown)
       desktop.removeEventListener('change', closeOnDesktop)
@@ -123,14 +130,17 @@ export function Layout() {
   }, [open])
 
   return (
-    <div className="min-h-screen bg-linen text-wood">
+    <div className="min-h-screen min-h-dvh bg-linen text-wood">
       <DocumentHead />
       <ScrollToTop />
+      <a href="#main" className="skip-link">
+        Перейти до змісту
+      </a>
       <header
         className={
           overHero
-            ? `absolute inset-x-0 top-0 text-linen ${open ? 'z-[60]' : 'z-30'}`
-            : `sticky top-0 border-b border-wood/10 bg-linen text-wood ${open ? 'z-[60]' : 'z-30'}`
+            ? `absolute inset-x-0 top-0 pt-[env(safe-area-inset-top)] text-linen ${open ? 'z-[60]' : 'z-30'}`
+            : `sticky top-0 border-b border-wood/10 bg-linen pt-[env(safe-area-inset-top)] text-wood ${open ? 'z-[60]' : 'z-30'}`
         }
       >
         <div className={`${PAGE_SHELL} flex items-center justify-between gap-2 py-4 sm:gap-3 sm:py-5 lg:gap-5`}>
@@ -168,6 +178,9 @@ export function Layout() {
           <div
             id="site-menu"
             ref={menuRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Меню сайту"
             className="relative z-[60] mx-4 mb-4 overflow-hidden rounded-[1.6rem] border border-wood/10 bg-[#fbf8f1] px-5 py-4 text-wood shadow-[0_24px_50px_rgba(91,56,43,0.12)] sm:mx-6 lg:hidden"
           >
             {headerNav.map((item) => (
@@ -185,14 +198,24 @@ export function Layout() {
         ) : null}
       </header>
 
-      <main>
-        <Suspense fallback={<p className="px-6 pt-32 text-sm text-wood/60">Завантажуємо сторінку…</p>}>
+      <main id="main" tabIndex={-1} inert={open || undefined}>
+        <Suspense
+          fallback={
+            overHero ? (
+              <div className="flex min-h-[92svh] items-start bg-wood px-6 pt-32 text-sm text-linen/90">
+                Завантажуємо сторінку…
+              </div>
+            ) : (
+              <p className="min-h-[70svh] px-6 pt-32 text-sm text-wood/80">Завантажуємо сторінку…</p>
+            )
+          }
+        >
           <Outlet />
         </Suspense>
       </main>
       <QuickActions />
 
-      <footer className="relative mt-24 overflow-hidden border-t border-wood/10 bg-beige">
+      <footer className="relative mt-24 overflow-hidden border-t border-wood/10 bg-beige pb-[env(safe-area-inset-bottom)]" inert={open || undefined}>
         <div className={`${PAGE_SHELL} grid gap-12 py-16 md:grid-cols-3`}>
           <div>
             <DakhLogo />
@@ -201,41 +224,41 @@ export function Layout() {
             </p>
           </div>
           <div className="text-sm">
-            <p className="kicker mb-3 text-wood/55">Навігація</p>
+            <p className="kicker mb-3 text-wood/80">Навігація</p>
             {footerNav.map((item) => (
               <Link key={item.to} to={item.to} className="block min-h-11 py-2 sm:min-h-0 sm:py-1">
                 {item.label}
               </Link>
             ))}
             {bookingEnabled ? (
-              <Link to="/bronuvannya" className="block py-1">
+              <Link to="/bronuvannya" className="block min-h-11 py-2 sm:min-h-0 sm:py-1">
                 Бронювання
               </Link>
             ) : null}
             <PublicOfferLink className="block min-h-11 py-2 sm:min-h-0 sm:py-1" />
           </div>
           <div className="text-sm">
-            <p className="kicker mb-3 text-wood/55">Контакти</p>
-            <p className="text-[0.68rem] text-wood/55">Телефон</p>
-            <a href={site.phoneHrefs[0]} className="block py-1">
+            <p className="kicker mb-3 text-wood/80">Контакти</p>
+            <p className="text-[0.68rem] text-wood/80">Телефон</p>
+            <a href={site.phoneHrefs[0]} className="block min-h-11 py-2">
               {site.phones[0]}
             </a>
-            <a href={site.phoneHrefs[1]} className="block py-1">
+            <a href={site.phoneHrefs[1]} className="block min-h-11 py-2">
               {site.phones[1]}
             </a>
-            <p className="mt-3 text-[0.68rem] text-wood/55">Пошта</p>
-            <a href={`mailto:${site.email}`} className="block py-1">
+            <p className="mt-3 text-[0.68rem] text-wood/80">Пошта</p>
+            <a href={`mailto:${site.email}`} className="block min-h-11 py-2">
               {site.email}
             </a>
-            <p className="mt-3 text-[0.68rem] text-wood/55">Адреса</p>
-            <a href={site.map.place} target="_blank" rel="noreferrer" className="mt-1 block py-1">
+            <p className="mt-3 text-[0.68rem] text-wood/80">Адреса</p>
+            <a href={site.map.place} target="_blank" rel="noreferrer" className="mt-1 block min-h-11 py-2">
               {site.address}
               <br />
               {site.region}
             </a>
           </div>
         </div>
-        <div className={`${PAGE_SHELL} flex justify-between gap-4 border-t border-wood/10 py-5 text-[0.72rem] text-wood/55`}>
+        <div className={`${PAGE_SHELL} flex justify-between gap-4 border-t border-wood/10 py-5 text-[0.72rem] text-wood/80`}>
           <span>© {new Date().getFullYear()} DAKH. Усі права захищені.</span>
           <span>
             Заїзд {site.checkIn} · виїзд {site.checkOut}

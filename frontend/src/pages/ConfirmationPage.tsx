@@ -105,16 +105,16 @@ export function ConfirmationPage() {
       <h1 className="mt-3 font-display text-5xl leading-[1.08] text-clay md:text-6xl">Підтвердження</h1>
 
       {!bookingEnabled ? (
-        <p className="mt-10 max-w-xl text-sm leading-relaxed text-wood/70" role="status">
+        <p className="mt-10 max-w-xl text-sm leading-relaxed text-wood/80" role="status">
           {BOOKING_DISABLED_COPY}
         </p>
       ) : null}
 
-      {bookingEnabled && loading ? <p className="mt-10 text-sm text-wood/60">Шукаємо підтвердження на сервері…</p> : null}
+      {bookingEnabled && loading ? <p className="mt-10 text-sm text-wood/80">Шукаємо підтвердження на сервері…</p> : null}
 
       {bookingEnabled && !loading && confirmation ? (
         <div className={`mt-10 ${sitePanel}`}>
-          <p className="text-sm font-medium tracking-[0.14em] uppercase text-wood/55">
+          <p className="text-sm font-medium tracking-[0.14em] uppercase text-wood/80">
             {guestStatusLabel(confirmation.status) || 'Підтверджено'}
           </p>
           {confirmation.status === 'CANCELLED' ? (
@@ -125,7 +125,7 @@ export function ConfirmationPage() {
               (isHiddenInventoryLabel(confirmation.roomTypeName) ? 'Номер' : confirmation.roomTypeName)}
             {confirmation.roomNumber ? ` · № ${confirmation.roomNumber}` : ''}
           </p>
-          <p className="mt-4 text-sm text-wood/70">
+          <p className="mt-4 text-sm text-wood/80">
             {formatDate(confirmation.checkIn)} — {formatDate(confirmation.checkOut)} ·{' '}
             {knownPartySummary(
               Number.isInteger(confirmation.adults) ? confirmation.adults! : null,
@@ -141,7 +141,7 @@ export function ConfirmationPage() {
           <div className="mt-6">
             <PriceSummary quote={confirmation} showNightlyDetails={false} />
           </div>
-          <p className="mt-2 text-[0.72rem] text-wood/55">Сума в {confirmation.currency}.</p>
+          <p className="mt-2 text-[0.72rem] text-wood/80">Сума в {confirmation.currency}.</p>
         </div>
       ) : null}
 
@@ -162,11 +162,11 @@ export function ConfirmationPage() {
               />
             </label>
             {recoverHint ? (
-              <p className="mt-3 text-sm text-wood/70" role="status">
+              <p className="mt-3 text-sm text-wood/80" role="status">
                 {recoverHint}
               </p>
             ) : (
-              <p className="mt-3 text-sm text-wood/55">
+              <p className="mt-3 text-sm text-wood/80">
                 Якщо пошта збігається, сервер надішле доступ. Відповідь не підтверджує, що адреса
                 існує.
               </p>
@@ -213,20 +213,20 @@ function IssuedAccessCode({ code }: { code: string }) {
 
   return (
     <div className="mt-4">
-      <p className="text-[0.72rem] leading-snug text-wood/55">
+      <p className="text-[0.72rem] leading-snug text-wood/80">
         Це не номер бронювання. Той самий код є в листі, у рядку «Код доступу до підтвердження».
       </p>
       <div className="mt-2 rounded-sm border border-wood/15 bg-linen px-2.5 py-1.5">
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor="issued-access-code"
-            className="text-[0.62rem] leading-none tracking-[0.14em] text-wood/55 uppercase"
+            className="text-[0.62rem] leading-none tracking-[0.14em] text-wood/80 uppercase"
           >
             Код доступу
           </label>
           <button
             type="button"
-            className="group relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-wood hover:bg-beige/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
+            className="group relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-sm text-wood hover:bg-beige/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
             aria-label="Копіювати код"
             onClick={() => void copy()}
           >

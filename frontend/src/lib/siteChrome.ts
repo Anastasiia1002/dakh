@@ -15,8 +15,8 @@ export const siteBtnOnPhoto =
   'inline-flex min-h-12 items-center justify-center rounded-full border border-linen/75 bg-transparent px-6 text-[0.95rem] font-semibold text-linen transition hover:bg-linen/15'
 
 export const siteField =
-  'w-full rounded-2xl border border-wood/12 bg-linen px-4 py-3 font-sans text-base text-wood outline-none transition placeholder:text-wood/35 focus:border-clay focus:ring-2 focus:ring-clay/15'
+  'w-full rounded-2xl border border-wood/12 bg-linen px-4 py-3 font-sans text-base text-wood outline-none transition placeholder:text-wood/80 focus:border-clay focus:ring-2 focus:ring-clay/15'
 
 export const siteLink = 'text-sm font-medium text-clay underline-offset-4 transition hover:underline'
 
-export const siteLabel = 'text-sm font-medium text-wood/70'
+export const siteLabel = 'text-sm font-medium text-wood/80'

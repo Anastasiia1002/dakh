@@ -43,7 +43,7 @@ export function VisitSection() {
               <iframe
                 title="Останні дописи Instagram @dakh.myhovo"
                 src={embedSrc}
-                className="h-[540px] w-full bg-linen"
+                className="h-[min(540px,70svh)] w-full bg-linen"
                 loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"
                 allow="encrypted-media; clipboard-write"

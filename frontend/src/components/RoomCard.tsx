@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { AmenityIcon } from './AmenityIcon'
 import { cardAmenities } from '../lib/catalog/amenities'
 import { capacityLabel, cardTitle, kindLabel, publicSummary } from '../lib/catalog/display'
+import { categoryForKind, toPublicAccommodationSlug } from '../lib/catalog/categories'
 import { accommodationHref } from '../lib/catalog/routes'
 import { stayUrlHasRange, withStayUrl, type StayUrlState } from '../lib/publicBooking/stayUrl'
 import type { PublicAccommodation } from '../lib/publicBooking/types'
@@ -35,6 +36,8 @@ export function RoomCard({
             src={accommodation.cover.url}
             alt={accommodation.cover.alt || title}
             priority={priority}
+            coverKey={toPublicAccommodationSlug(categoryForKind(accommodation.kind), accommodation.slug)}
+            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
             className={`${photoClassName} w-full transition duration-700 group-hover:scale-[1.02]`}
           />
         ) : (

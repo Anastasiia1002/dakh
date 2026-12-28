@@ -49,5 +49,5 @@ export function CatalogState({
     )
   }
 
-  return <p className="mt-16 text-sm text-wood/70">{emptyCopy}</p>
+  return <p className="mt-16 text-sm text-wood/80">{emptyCopy}</p>
 }
