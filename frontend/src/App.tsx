@@ -15,6 +15,7 @@ const MenuPage = lazy(async () => ({ default: (await import('./pages/MenuPage'))
 const MyBookingPage = lazy(async () => ({ default: (await import('./pages/MyBookingPage')).MyBookingPage }))
 const RoomPage = lazy(async () => ({ default: (await import('./pages/RoomPage')).RoomPage }))
 const ReviewInvitationPage = lazy(async () => ({ default: (await import('./pages/ReviewInvitationPage')).ReviewInvitationPage }))
+const NotFoundPage = lazy(async () => ({ default: (await import('./pages/NotFoundPage')).NotFoundPage }))
 
 function LegacyRedirect() {
   const location = useLocation()
@@ -55,7 +56,7 @@ export default function App() {
         <Route path="/prozhivannya" element={<Navigate to="/rooms" replace />} />
         <Route path="/prozhivannya/:slug" element={<Navigate to="/rooms" replace />} />
         <Route path="/spa" element={<Navigate to="/menu" replace />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   )

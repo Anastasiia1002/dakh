@@ -41,7 +41,7 @@ export function PublishedReviews() {
       <h2 id="published-reviews" className="mt-3 font-display text-4xl text-wood md:text-5xl">
         Що розповідають гості
       </h2>
-      <p className="mt-4 max-w-xl text-sm text-wood/70">
+      <p className="mt-4 max-w-xl text-sm text-wood/80">
         Показані лише опубліковані відгуки. Готель і ресторан мають різні шкали, тож середні оцінки не змішуються.
       </p>
       <ReviewGroup
@@ -84,7 +84,7 @@ function ReviewGroup({
   return (
     <div className="mt-12">
       <h3 className="font-display text-3xl text-wood">{title}</h3>
-      <p className="mt-1 text-sm text-wood/60">
+      <p className="mt-1 text-sm text-wood/80">
         {publishedCount(count)} · {scale}
       </p>
       <ul className="mt-6 grid gap-6 md:grid-cols-2">
@@ -97,7 +97,7 @@ function ReviewGroup({
             </p>
             {review.body ? <p className="mt-3 text-sm leading-relaxed text-wood/85">{review.body}</p> : null}
             {review.replyText ? (
-              <p className="mt-4 border-t border-wood/10 pt-3 text-sm text-wood/70">
+              <p className="mt-4 border-t border-wood/10 pt-3 text-sm text-wood/80">
                 <span className="font-medium text-wood">Відповідь DAKH. </span>
                 {review.replyText}
               </p>

@@ -80,14 +80,14 @@ export function MyBookingPage() {
     <section className="mx-auto max-w-3xl px-4 pb-24 pt-28 sm:px-6 sm:pt-32">
       <p className="kicker text-clay">Простір для відпочинку</p>
       <h1 className="mt-3 font-display text-4xl leading-[1.08] text-clay sm:text-5xl md:text-6xl">Моє бронювання</h1>
-      <p className="mt-4 max-w-xl text-sm leading-relaxed text-wood/70">
+      <p className="mt-4 max-w-xl text-sm leading-relaxed text-wood/80">
         Вставте код доступу з підтвердження. Він є на екрані після бронювання і в листі, у рядку «Код доступу до
         підтвердження». Номер бронювання не відкриє бронювання, навіть без дефісів. Код не зберігається в браузері, і
         кожен перегляд запитує актуальний стан на сервері.
       </p>
 
       {!bookingEnabled ? (
-        <p className="mt-10 max-w-xl text-sm leading-relaxed text-wood/70" role="status">
+        <p className="mt-10 max-w-xl text-sm leading-relaxed text-wood/80" role="status">
           {BOOKING_DISABLED_COPY}
         </p>
       ) : (
@@ -98,7 +98,7 @@ export function MyBookingPage() {
           >
             Код доступу
           </label>
-          <p className="mt-1 max-w-xl text-[13px] leading-snug text-wood/55">{LOOKUP_FORMAT_COPY}</p>
+          <p className="mt-1 max-w-xl text-[13px] leading-snug text-wood/80">{LOOKUP_FORMAT_COPY}</p>
           <div className="mt-2 flex items-center gap-2 rounded-2xl border border-wood/12 bg-linen px-4 focus-within:border-clay focus-within:ring-2 focus-within:ring-clay/15">
             <input
               id="booking-access-code"
@@ -142,7 +142,7 @@ export function MyBookingPage() {
 
       {view ? (
         <div className={`mt-10 min-w-0 ${sitePanel}`} role="status">
-          <p className="text-sm font-medium tracking-[0.14em] uppercase text-wood/55">{view.statusLabel}</p>
+          <p className="text-sm font-medium tracking-[0.14em] uppercase text-wood/80">{view.statusLabel}</p>
           {view.cancelled ? (
             <p className="mt-3 text-sm text-clay">Це бронювання скасоване. Дати й сума нижче — останні дані з сервера.</p>
           ) : null}
@@ -150,12 +150,12 @@ export function MyBookingPage() {
             {view.accommodation}
             {view.roomNumber ? ` · № ${view.roomNumber}` : ''}
           </p>
-          <p className="mt-4 text-sm text-wood/70">
+          <p className="mt-4 text-sm text-wood/80">
             {formatDate(view.checkIn)} — {formatDate(view.checkOut)}
             {view.nights ? ` · ${view.nights} н.` : ''} · {view.guests}
           </p>
           {view.services.length > 0 ? (
-            <ul className="mt-4 space-y-1 text-sm text-wood/70">
+            <ul className="mt-4 space-y-1 text-sm text-wood/80">
               {view.services.map((line) => (
                 <li key={line.serviceId} className="flex justify-between gap-4">
                   <span className="min-w-0 break-words">
@@ -174,11 +174,11 @@ export function MyBookingPage() {
             Номер бронювання: <span className="font-medium">{view.reference}</span>
           </p>
           <p className="mt-6 font-display text-3xl">{formatMoneyAmount(view.totalAmount)}</p>
-          {view.paymentLabel ? <p className="mt-2 text-sm text-wood/70">{view.paymentLabel}</p> : null}
-          <p className="mt-2 text-[0.72rem] text-wood/55">
+          {view.paymentLabel ? <p className="mt-2 text-sm text-wood/80">{view.paymentLabel}</p> : null}
+          <p className="mt-2 text-[0.72rem] text-wood/80">
             Сума в {view.currency}. Дати, гості, послуги й сума щойно отримані з сервера. Оплату на сайті не стягнуто.
           </p>
-          <div className="mt-6 text-sm text-wood/70">
+          <div className="mt-6 text-sm text-wood/80">
             <p>{site.hotel}</p>
             <p className="mt-1">{site.address}</p>
             <p className="mt-1">

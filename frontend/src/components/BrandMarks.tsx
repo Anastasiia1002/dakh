@@ -4,9 +4,15 @@ import { asset } from '../lib/asset'
 type Tone = 'wood' | 'linen' | 'clay'
 
 const logoSrc: Record<Tone, string> = {
-  wood: asset('images/dakh-logo-wood.png'),
-  clay: asset('images/dakh-logo-wood.png'),
-  linen: asset('images/dakh-logo.png'),
+  wood: asset('images/dakh-logo-wood.webp'),
+  clay: asset('images/dakh-logo-wood.webp'),
+  linen: asset('images/dakh-logo.webp'),
+}
+
+const logoSrcSmall: Record<Tone, string> = {
+  wood: asset('images/dakh-logo-wood-208.webp'),
+  clay: asset('images/dakh-logo-wood-208.webp'),
+  linen: asset('images/dakh-logo-208.webp'),
 }
 
 export function DakhLogo({
@@ -17,12 +23,18 @@ export function DakhLogo({
   compact?: boolean
 }) {
   return (
-    <Link to="/" className="inline-flex flex-col items-center" aria-label="DAKH, на головну">
+    <Link to="/" className="inline-flex flex-col items-center">
       <img
-        src={logoSrc[tone]}
+        src={logoSrcSmall[tone]}
+        srcSet={`${logoSrcSmall[tone]} 208w, ${logoSrc[tone]} 480w`}
+        sizes={compact ? '104px' : '152px'}
         alt=""
+        width={480}
+        height={241}
+        decoding="async"
         className={compact ? 'h-10 w-auto max-w-[6.5rem] sm:h-11 sm:max-w-none md:h-12' : 'h-[4.75rem] w-auto'}
       />
+      <span className="sr-only">DAKH, на головну</span>
       {compact ? null : (
         <span className="mt-2 text-[0.58rem] font-medium tracking-[0.22em] uppercase text-wood">
           Вище даху тільки небо

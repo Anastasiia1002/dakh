@@ -51,6 +51,10 @@ function requireProductionApiUrl(): Plugin {
 }
 
 export default defineConfig(() => {
+  if (!process.env.VITE_PUBLIC_SITE_ORIGIN && process.env.VERCEL === '1') {
+    const host = (process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || '').replace(/^https?:\/\//, '')
+    if (host) process.env.VITE_PUBLIC_SITE_ORIGIN = `https://${host}`
+  }
   const base = resolveSiteBase({
     DAKH_SITE_BASE: process.env.DAKH_SITE_BASE,
     VERCEL: process.env.VERCEL,

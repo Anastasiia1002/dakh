@@ -130,7 +130,7 @@ export function BookingReview({
       <section className="py-5">
         <SectionLabel onEdit={onEditExtras}>Послуги</SectionLabel>
         {extras.length === 0 ? (
-          <p className="mt-3 text-wood/65">Без додаткових послуг</p>
+          <p className="mt-3 text-wood/80">Без додаткових послуг</p>
         ) : (
           <ul className="mt-3 space-y-1.5 text-wood/75">
             {extras.map((line) => (

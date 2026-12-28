@@ -231,7 +231,7 @@ function RatingScale({
   return (
     <fieldset>
       <legend className="text-sm font-medium text-wood">{label}</legend>
-      <p className="mt-1 text-xs text-wood/60">
+      <p className="mt-1 text-xs text-wood/80">
         Від {min} до {max}. Нічого не вибрано, доки не натиснете.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">

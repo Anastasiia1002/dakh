@@ -18,7 +18,7 @@ export function ContactChannelLinks({ channels }: { channels: readonly ContactCh
               <ContactChannelIcon id={channel.id} className="size-6 shrink-0" />
               <span>
                 {channel.label}
-                {channel.detail ? <span className="ml-2 text-wood/60">{channel.detail}</span> : null}
+                {channel.detail ? <span className="ml-2 text-wood/80">{channel.detail}</span> : null}
               </span>
             </a>
           </li>

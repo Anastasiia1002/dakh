@@ -28,7 +28,7 @@ const actions = [
 export function MenuPage() {
   return (
     <article>
-      <section className="relative min-h-[58vh]">
+      <section className="relative min-h-[58svh]">
         <Photo
           src={images.restaurantHall}
           alt="Зал ресторану DAKH"
@@ -66,7 +66,7 @@ export function MenuPage() {
             </span>
             <span className="min-w-0">
               <span className="block text-[0.95rem] font-semibold leading-snug">{item.label}</span>
-              <span className="mt-0.5 block text-sm leading-snug text-wood/70">{item.hint}</span>
+              <span className="mt-0.5 block text-sm leading-snug text-wood/80">{item.hint}</span>
             </span>
           </a>
         ))}

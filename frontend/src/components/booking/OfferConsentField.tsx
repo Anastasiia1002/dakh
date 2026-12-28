@@ -23,7 +23,7 @@ export function OfferConsentField({
           onChange={(event) => onAccepted(event.target.checked)}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className="mt-1 size-4 shrink-0 accent-clay"
+          className="mt-0.5 size-5 shrink-0 accent-clay"
         />
         <span>
           Я ознайомився / ознайомилася з{' '}

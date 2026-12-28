@@ -50,13 +50,13 @@ export function PriceSummary({
         ))}
         {total ? <Row label="Разом" value={formatMoneyAmount(total)} strong /> : null}
       </dl>
-      {model.hasRequestOnly ? <p className="mt-2 text-[0.72rem] text-wood/55">{SERVICE_AGREED_TOTAL_NOTE}</p> : null}
+      {model.hasRequestOnly ? <p className="mt-2 text-[0.72rem] text-wood/80">{SERVICE_AGREED_TOTAL_NOTE}</p> : null}
       {showNightlyDetails && model.nights.length > 0 ? (
         <details className="mt-3 border-t border-wood/10 pt-3">
-          <summary className="cursor-pointer text-sm text-wood/50">
+          <summary className="cursor-pointer text-sm text-wood/80">
             Деталі вартості
           </summary>
-          <ul className="mt-2 space-y-1 text-sm text-wood/70">
+          <ul className="mt-2 space-y-1 text-sm text-wood/80">
             {model.nights.map((night) => (
               <li key={night.date} className="flex justify-between gap-4">
                 <span>{formatDate(night.date)}</span>

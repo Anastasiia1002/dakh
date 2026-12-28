@@ -183,7 +183,7 @@ function AccommodationDetail({ category, apiSlug }: { category: AccommodationCat
             </div>
             <div id="booking-panel" className="min-w-0 scroll-mt-28 lg:sticky lg:top-28 lg:self-start">
               {ActiveRoomBooking ? (
-                <Suspense fallback={<p className="rounded-[1.6rem] border border-wood/10 bg-[#fbf8f1] px-6 py-8 text-base text-wood/70 shadow-[0_24px_50px_rgba(91,56,43,0.08)]">Завантажуємо дати…</p>}>
+                <Suspense fallback={<p className="rounded-[1.6rem] border border-wood/10 bg-[#fbf8f1] px-6 py-8 text-base text-wood/80 shadow-[0_24px_50px_rgba(91,56,43,0.08)]">Завантажуємо дати…</p>}>
                   <ActiveRoomBooking
                     category={category}
                     apiSlug={room.slug}
@@ -256,11 +256,11 @@ export function AccommodationFacts({ room }: { room: PublicAccommodation }) {
   return (
     <dl className="flex flex-wrap gap-x-10 gap-y-4 border-y border-wood/10 py-5">
       <div>
-        <dt className="text-sm font-medium text-wood/55">Тип</dt>
+        <dt className="text-sm font-medium text-wood/80">Тип</dt>
         <dd className="mt-1 text-base font-medium">{kindLabel(room.kind)}</dd>
       </div>
       <div>
-        <dt className="text-sm font-medium text-wood/55">Місткість</dt>
+        <dt className="text-sm font-medium text-wood/80">Місткість</dt>
         <dd className="mt-1 text-base font-medium">{capacityLabel(room.maxGuests)}</dd>
       </div>
     </dl>
@@ -302,12 +302,12 @@ export function AmenitiesSection({ amenities }: { amenities: readonly PublicAmen
           return [
             heading ? (
               <li key={`${group.category}-heading`} className="col-span-2 list-none pt-1 lg:col-span-3">
-                <h3 className="text-sm font-medium text-wood/55">{group.label}</h3>
+                <h3 className="text-sm font-medium text-wood/80">{group.label}</h3>
               </li>
             ) : null,
             ...group.items.map((item) => (
               <li key={item.key} className="flex min-h-11 min-w-0 items-center gap-2.5 text-sm leading-snug text-wood/85">
-                <AmenityIcon iconKey={item.iconKey} className="size-5 shrink-0 text-wood/70" />
+                <AmenityIcon iconKey={item.iconKey} className="size-5 shrink-0 text-wood/80" />
                 <span className="min-w-0 break-words">{item.label}</span>
               </li>
             )),

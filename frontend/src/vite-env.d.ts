@@ -11,6 +11,8 @@ interface ImportMetaEnv {
   readonly VITE_BOOKING_ENABLED?: string
   /** Optional https origin. Empty uses the published GitHub Pages site. */
   readonly VITE_PUBLIC_SITE_ORIGIN?: string
+  /** Only the exact string `true` allows index,follow on public pages. */
+  readonly VITE_ALLOW_INDEXING?: string
 }
 
 interface ImportMeta {

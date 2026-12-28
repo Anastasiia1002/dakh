@@ -35,30 +35,33 @@ function fieldClass(error?: string) {
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="py-5">
-      <p className="kicker text-wood/55">{label}</p>
+      <p className="kicker text-wood/80">{label}</p>
       <div className="mt-2">{children}</div>
     </div>
   )
 }
 
 function FormField({
+  id,
   label,
   error,
   required,
   children,
 }: {
+  id: string
   label: string
   error?: string
   required?: boolean
   children: ReactNode
 }) {
+  const errorId = `${id}-error`
   return (
-    <label className={siteLabel}>
+    <label className={siteLabel} htmlFor={id}>
       {label}
       {required ? <span aria-hidden="true"> *</span> : null}
       {children}
       {error ? (
-        <span className="mt-2 block text-sm font-normal normal-case tracking-normal text-clay" role="alert">
+        <span id={errorId} className="mt-2 block text-sm font-normal normal-case tracking-normal text-clay" role="alert">
           {error}
         </span>
       ) : null}
@@ -227,7 +230,7 @@ export function ContactPage() {
             </a>
           </Row>
 
-          <p className="kicker mt-1 text-wood/55">Як доїхати</p>
+          <p className="kicker mt-1 text-wood/80">Як доїхати</p>
           <LocationMap className="mt-3 min-h-64 flex-1 md:min-h-80" />
           <a href={site.map.directions} target="_blank" rel="noreferrer" className={`${cta} mt-4`}>
             Прокласти маршрут
@@ -248,21 +251,24 @@ export function ContactPage() {
               Ім’я, телефон і пошта обов’язкові. Далі кілька слів — про стіл, номер чи просто дорогу.
             </p>
           </div>
-          <FormField label="Ім’я" required error={errors.name}>
+          <FormField id="contact-name" label="Ім’я" required error={errors.name}>
             <input
+              id="contact-name"
               name="name"
               autoComplete="name"
               required
               aria-required="true"
               value={values.name}
               aria-invalid={Boolean(errors.name)}
+              aria-describedby={errors.name ? 'contact-name-error' : undefined}
               onChange={(event) => update('name', event.target.value)}
               className={fieldClass(errors.name)}
             />
           </FormField>
           <div className="grid gap-6 md:grid-cols-2">
-            <FormField label="Телефон" required error={errors.phone}>
+            <FormField id="contact-phone" label="Телефон" required error={errors.phone}>
               <input
+                id="contact-phone"
                 name="phone"
                 type="tel"
                 inputMode="tel"
@@ -272,13 +278,15 @@ export function ContactPage() {
                 placeholder="+38 (095) 818-00-01"
                 value={values.phone}
                 aria-invalid={Boolean(errors.phone)}
+                aria-describedby={errors.phone ? 'contact-phone-error' : undefined}
                 onChange={(event) => update('phone', event.target.value)}
                 onBlur={checkPhone}
                 className={fieldClass(errors.phone)}
               />
             </FormField>
-            <FormField label="Пошта" required error={errors.email}>
+            <FormField id="contact-email" label="Пошта" required error={errors.email}>
               <input
+                id="contact-email"
                 name="email"
                 type="email"
                 autoComplete="email"
@@ -287,6 +295,7 @@ export function ContactPage() {
                 placeholder="name@email.com"
                 value={values.email}
                 aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? 'contact-email-error' : undefined}
                 onChange={(event) => update('email', event.target.value)}
                 onBlur={checkEmail}
                 className={fieldClass(errors.email)}
@@ -303,8 +312,9 @@ export function ContactPage() {
               onChange={(event) => setCompany(event.target.value)}
             />
           </div>
-          <FormField label="Що потрібно" required error={errors.message}>
+          <FormField id="contact-message" label="Що потрібно" required error={errors.message}>
             <textarea
+              id="contact-message"
               name="message"
               rows={4}
               required
@@ -312,6 +322,7 @@ export function ContactPage() {
               placeholder="Наприклад: стіл на п’ятьох у суботу або номер на дві ночі"
               value={values.message}
               aria-invalid={Boolean(errors.message)}
+              aria-describedby={errors.message ? 'contact-message-error' : undefined}
               onChange={(event) => update('message', event.target.value)}
               className={fieldClass(errors.message)}
             />

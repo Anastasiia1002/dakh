@@ -74,14 +74,14 @@ export function ServiceOptions({
                         ) : null}
                         {item.name}
                       </p>
-                      {item.description ? <p className="mt-1 break-words text-sm text-wood/65">{item.description}</p> : null}
-                      <p className="mt-1.5 text-sm text-wood/60">
+                      {item.description ? <p className="mt-1 break-words text-sm text-wood/80">{item.description}</p> : null}
+                      <p className="mt-1.5 text-sm text-wood/80">
                         {priced && item.price
                           ? `${formatMoneyAmount(item.price)} ${serviceUnitCopy(item)}`
                           : serviceUnitCopy(item)}
                       </p>
                       {quantityLabel && selected ? (
-                        <p className="mt-2 text-xs text-wood/50">{quantityLabel}</p>
+                        <p className="mt-2 text-xs text-wood/80">{quantityLabel}</p>
                       ) : null}
                     </div>
                     {selected && guestPicksServiceQuantity(item) ? (
@@ -129,7 +129,7 @@ export function ServiceOptions({
               )
             })}
           </ul>
-          {hasRequest ? <p className="mt-4 max-w-xl text-sm text-wood/65">{SERVICE_REQUEST_HINT}</p> : null}
+          {hasRequest ? <p className="mt-4 max-w-xl text-sm text-wood/80">{SERVICE_REQUEST_HINT}</p> : null}
         </>
       ) : null}
     </fieldset>

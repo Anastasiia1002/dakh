@@ -243,7 +243,7 @@ export function RoomBooking({
 
   return (
     <aside className={`h-fit w-full min-w-0 self-start ${bookingPanel}`}>
-      <p className="text-sm font-medium text-wood/70">Дати</p>
+      <p className="text-sm font-medium text-wood/80">Дати</p>
       <div className="mt-4">
         <BookingCalendar
           align="end"
@@ -291,7 +291,7 @@ export function RoomBooking({
           missingRoomCopy="На ці дати це розміщення недоступне. Інше не підставляємо."
         />
         {bookingEnabled && extrasNotice ? (
-          <p className="mt-4 text-sm text-wood/70" role="status">
+          <p className="mt-4 text-sm text-wood/80" role="status">
             {extrasNotice}
           </p>
         ) : null}
@@ -323,13 +323,13 @@ export function RoomBooking({
               Забронювати
             </button>
             <ResumeBookingLink />
-            <p className="mt-4 text-[0.72rem] text-wood/55">
+            <p className="mt-4 text-[0.72rem] text-wood/80">
               Далі на сторінці бронювання зберемо контакти. {categorySingularLabel(category)}, дати й гості залишаються тими, що ви
               обрали. Ціну ще раз підтвердить сервер.
             </p>
           </>
         ) : (
-          <p className="mt-8 text-sm leading-relaxed text-wood/70" role="status">
+          <p className="mt-8 text-sm leading-relaxed text-wood/80" role="status">
             {BOOKING_DISABLED_COPY}
           </p>
         )}

@@ -28,7 +28,7 @@ describe('site header', () => {
     assert.equal(html.includes('id="site-menu"'), false)
     const source = readFileSync(new URL('../../components/Layout.tsx', import.meta.url), 'utf8')
     assert.match(source, /pointerdown/)
-    assert.match(source, /event\.key !== 'Escape'/)
+    assert.match(source, /event\.key === 'Escape'/)
     assert.match(source, /onClick=\{\(\) => setOpen\(false\)\}/)
   })
 
@@ -41,7 +41,7 @@ describe('site header', () => {
     )
     assert.match(booking, /sticky top-0/)
     assert.match(booking, /text-wood/)
-    assert.doesNotMatch(booking, /absolute inset-x-0 top-0 text-linen/)
-    assert.match(rooms, /absolute inset-x-0 top-0 text-linen/)
+    assert.doesNotMatch(booking, /absolute inset-x-0 top-0/)
+    assert.match(rooms, /absolute inset-x-0 top-0/)
   })
 })

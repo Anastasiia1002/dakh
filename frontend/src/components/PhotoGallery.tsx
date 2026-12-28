@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type PointerEvent } from 'react'
+import { trapTabKey } from '../lib/focusTrap'
 import { Photo } from './Photo'
 
 type GalleryImage = { url: string; alt: string }
@@ -21,6 +22,7 @@ export function PhotoGallery({
   const [open, setOpen] = useState(false)
   const opener = useRef<HTMLElement | null>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
   const swipe = useRef<{ x: number; y: number } | null>(null)
   const count = photos.length
   const lightCount = lightbox.length
@@ -59,6 +61,7 @@ export function PhotoGallery({
       if (event.key === 'Escape') close()
       if (event.key === 'ArrowLeft') step(-1)
       if (event.key === 'ArrowRight') step(1)
+      if (dialogRef.current) trapTabKey(event, dialogRef.current)
     }
     window.addEventListener('keydown', onKey)
     const previous = document.body.style.overflow
@@ -92,7 +95,7 @@ export function PhotoGallery({
           Фото
         </h2>
         {many ? (
-          <p className="text-sm text-wood/60">
+          <p className="text-sm text-wood/80">
             {safeActive + 1} / {count}
           </p>
         ) : null}
@@ -165,10 +168,11 @@ export function PhotoGallery({
 
       {open && lightbox[safeActive] ? (
         <div
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-label="Перегляд фото"
-          className="fixed inset-0 z-[80] flex flex-col bg-wood/95 text-linen"
+          className="fixed inset-0 z-[80] flex flex-col bg-wood/95 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-linen"
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
         >
@@ -196,9 +200,12 @@ export function PhotoGallery({
                 ‹
               </button>
             ) : null}
-            <img
+            <Photo
               src={lightbox[safeActive].url}
               alt={lightbox[safeActive].alt || title}
+              tone={false}
+              fit="contain"
+              sizes="100vw"
               className="max-h-full max-w-full object-contain"
             />
             {lightCount > 1 ? (

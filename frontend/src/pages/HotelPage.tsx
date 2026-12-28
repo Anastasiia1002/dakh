@@ -138,7 +138,7 @@ function ListingResults({
   const visible =
     availability.phase === 'ready' ? accommodationsForAvailability(items, availability.ids) : items
   if (availability.phase === 'empty' || (availability.phase === 'ready' && visible.length === 0)) {
-    return <p className="text-sm text-wood/70">{LISTING_EMPTY_COPY}</p>
+    return <p className="text-sm text-wood/80">{LISTING_EMPTY_COPY}</p>
   }
   return <ListingGrid items={visible} stay={stay} columns={columns} photoClassName={photoClassName} />
 }

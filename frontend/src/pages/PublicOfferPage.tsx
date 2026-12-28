@@ -19,7 +19,7 @@ export function PublicOfferPage({ document = PUBLIC_OFFER_DOCUMENT }: { document
         <p className="mt-8 border border-clay/40 px-4 py-3 text-sm leading-relaxed text-wood" role="note">
           {document.notice}
         </p>
-        <p className="mt-4 text-sm text-wood/70">
+        <p className="mt-4 text-sm text-wood/80">
           Опубліковано <time dateTime={document.publishedOn}>{publishedOnLabel}</time>. Версія {document.version}.
         </p>
       </header>
