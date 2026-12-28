@@ -41,9 +41,14 @@ export function RestaurantPage() {
               rel="noreferrer"
               className="group block"
             >
-              <Photo src={dish.image} alt={dish.name} className="aspect-square w-full rounded-[1.6rem]" />
+              <Photo
+                src={dish.image}
+                alt={dish.name}
+                tone={false}
+                className={`aspect-[3/2] w-full rounded-[1.6rem] ${dish.imageClass ?? ''}`}
+              />
               <h3 className="mt-5 font-display text-3xl group-hover:text-clay">{dish.name}</h3>
-              <p className="mt-2 text-sm text-wood/70">{dish.lead}</p>
+              <p className="mt-2 text-sm leading-relaxed text-wood/70">{dish.lead}</p>
             </a>
           ))}
         </div>
@@ -52,9 +57,24 @@ export function RestaurantPage() {
       <section className={`pb-24 ${PAGE_SHELL}`}>
         <h2 className="font-display text-4xl">Краса в деталях</h2>
         <div className="mt-12 grid gap-4 md:grid-cols-3">
-          <Photo src={images.interior} alt="Зал ресторану" className="aspect-[3/4] w-full rounded-[1.6rem]" />
-          <Photo src={images.chef} alt="Руки на кухні" className="aspect-[3/4] w-full rounded-[1.6rem] md:mt-12" />
-          <Photo src={images.cocktail} alt="Склянка настоянки" className="aspect-[3/4] w-full rounded-[1.6rem]" />
+          <Photo
+            src={images.tableSetting}
+            alt="Сервірування столу в ресторані DAKH"
+            tone={false}
+            className="aspect-[3/2] w-full rounded-[1.6rem]"
+          />
+          <Photo
+            src={images.kitchenTeam}
+            alt="Кухар і офіціантка з фореллю"
+            tone={false}
+            className="aspect-[3/2] w-full rounded-[1.6rem] object-[50%_35%] md:mt-12"
+          />
+          <Photo
+            src={images.cocktail}
+            alt="Коктейль у келиху"
+            tone={false}
+            className="aspect-[3/2] w-full rounded-[1.6rem] object-[42%_45%]"
+          />
         </div>
       </section>
     </>

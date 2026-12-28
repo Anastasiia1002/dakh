@@ -27,7 +27,7 @@ function webpPreload(stem: string, base: string) {
 }
 
 export function heroPreload(base: string) {
-  return webpPreload('dakh-facade-night', base)
+  return webpPreload('dakh-hero-houses', base)
 }
 
 export function listingHeroStem(category: 'rooms' | 'houses') {

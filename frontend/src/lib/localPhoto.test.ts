@@ -11,7 +11,7 @@ describe('local photo variants', () => {
 
   it('preloads the mobile hero from the site base', () => {
     const preload = heroPreload('/dakh/')
-    assert.equal(preload.href, '/dakh/images/dakh-facade-night-800.webp')
+    assert.equal(preload.href, '/dakh/images/dakh-hero-houses-800.webp')
     assert.match(preload.imagesrcset, /1920w/)
   })
 
