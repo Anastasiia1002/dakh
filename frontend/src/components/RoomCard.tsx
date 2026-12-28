@@ -16,12 +16,15 @@ export function RoomCard({
   priority = false,
   stay,
   photoClassName = 'aspect-[4/3]',
+  headingLevel = 3,
 }: {
   accommodation: PublicAccommodation
   priority?: boolean
   stay?: StayUrlState
   photoClassName?: string
+  headingLevel?: 2 | 3
 }) {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3'
   const to = stay ? withStayUrl(accommodationHref(accommodation), stay) : accommodationHref(accommodation)
   const summary = publicSummary(accommodation.description)
   const title = cardTitle(accommodation.name, accommodation.maxGuests)
@@ -45,11 +48,11 @@ export function RoomCard({
         )}
       </Link>
       <p className="kicker mt-5 text-clay">{kindLabel(accommodation.kind)}</p>
-      <h3 className="font-display text-[1.85rem] leading-[1.12]">
+      <Heading className="font-display text-[1.85rem] leading-[1.12]">
         <Link to={to} className="block text-balance">
           {title}
         </Link>
-      </h3>
+      </Heading>
       <p className="mt-2 text-sm font-medium">{capacityLabel(accommodation.maxGuests)}</p>
       {summary ? <p className="mt-2 line-clamp-3 text-sm text-wood/75">{summary}</p> : null}
       {amenities.length > 0 ? (

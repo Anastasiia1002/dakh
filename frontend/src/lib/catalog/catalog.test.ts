@@ -260,6 +260,11 @@ describe('catalog screens', () => {
 
   it('renders a real room and cottage without price or booking text', () => {
     const roomHtml = markup(createElement(MemoryRouter, null, createElement(RoomCard, { accommodation: room })))
+    const listingHtml = markup(
+      createElement(MemoryRouter, null, createElement(RoomCard, { accommodation: room, headingLevel: 2 })),
+    )
+    assert.match(listingHtml, /<h2 /)
+    assert.doesNotMatch(listingHtml, /<h3 /)
     const cottageHtml = markup(
       createElement(
         MemoryRouter,
@@ -269,6 +274,7 @@ describe('catalog screens', () => {
       ),
     )
     assert.match(roomHtml, /href="\/rooms\/dakh-room-14-1"/)
+    assert.match(roomHtml, /<h3 /)
     assert.match(roomHtml, /loading="lazy"/)
     assert.match(roomHtml, /До 4 гостей/)
     assert.match(roomHtml, /Переглянути номер/)

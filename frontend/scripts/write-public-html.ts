@@ -2,7 +2,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { toPublicAccommodationSlug, type AccommodationCategory } from '../src/lib/catalog/categories.ts'
 import { knownDetailPaths } from '../src/lib/catalog/publicSlugs.ts'
-import { catalogCoverPreload, heroPreload, listingHeroPreload } from '../src/lib/localPhoto.ts'
+import { catalogCoverPreload, catalogGalleryStem, heroPreload, listingHeroPreload } from '../src/lib/localPhoto.ts'
 import {
   GITHUB_PAGES_ORIGIN,
   NOT_FOUND_SEO,
@@ -153,7 +153,7 @@ function applySeo(
         `    <style>
       .dakh-lcp-cover { position: absolute; inset: 0 auto auto 0; z-index: 0; width: 100%; height: 42svh; object-fit: cover; pointer-events: none; }
       @media (min-width: 768px) { .dakh-lcp-cover { height: 56vh; } }
-      body:has(#root article) .dakh-lcp-cover { visibility: hidden; }
+      body:has(#root .photo-grain img) .dakh-lcp-cover { visibility: hidden; }
     </style>\n  </head>`,
       )
     }
@@ -183,8 +183,13 @@ for (const route of PUBLIC_SEO_ROUTES) {
   writeRoute(route.path, applySeo(index, route.path))
 }
 
+for (const path of ['/moie-bronyuvannya', '/bronuvannya/pidtverdzhennya', '/review']) {
+  writeRoute(path, applySeo(index, path))
+}
+
 const catalog = await loadCatalog()
 const writtenCovers = new Set<string>()
+const writtenGallery = new Set<string>()
 
 for (const path of detailPaths(catalog)) {
   const item = catalog.get(path)
@@ -195,6 +200,15 @@ for (const path of detailPaths(catalog)) {
     if (prepared) {
       cover = { publicSlug }
       writtenCovers.add(publicSlug)
+    }
+  }
+  if (item) {
+    for (const image of item.images) {
+      if (writtenGallery.has(image.url)) continue
+      if (await writeGalleryVariants(image.url)) writtenGallery.add(image.url)
+    }
+    if (item.cover?.url && !writtenGallery.has(item.cover.url) && (await writeGalleryVariants(item.cover.url))) {
+      writtenGallery.add(item.cover.url)
     }
   }
   const seo = item
@@ -222,7 +236,7 @@ writeFileSync(join(dist, 'robots.txt'), robotsTxt(origin, shareBase, allowIndexi
 writeFileSync(join(dist, '404.html'), applySeo(index, '/404', { seo: { ...NOT_FOUND_SEO, path: '/404' } }))
 
 console.log(
-  `Wrote public HTML shells for indexable routes and ${knownDetailPaths().length} detail pages (${writtenCovers.size} sized covers)`,
+  `Wrote public HTML shells for indexable routes and ${knownDetailPaths().length} detail pages (${writtenCovers.size} sized covers, ${writtenGallery.size} gallery photos)`,
 )
 
 function detailPaths(items: Map<string, PublicAccommodation>) {
@@ -261,13 +275,27 @@ async function loadCatalog() {
 }
 
 async function writeCoverVariants(publicSlug: string, url: string) {
+  return writeSizedVariants(url, join(dist, 'images', 'covers'), publicSlug, [800, 1280, 1920], `cover ${publicSlug}`)
+}
+
+async function writeGalleryVariants(url: string) {
+  const stem = catalogGalleryStem(url)
+  if (!stem) return false
+  return writeSizedVariants(url, join(dist, 'images', 'gallery'), stem, [192, 800, 1280], `gallery ${stem}`)
+}
+
+async function writeSizedVariants(
+  url: string,
+  dir: string,
+  stem: string,
+  widths: readonly number[],
+  label: string,
+) {
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(20_000) })
     if (!response.ok) return false
     const source = Buffer.from(await response.arrayBuffer())
-    const dir = join(dist, 'images', 'covers')
     mkdirSync(dir, { recursive: true })
-    const widths = [800, 1280, 1920] as const
     let encoded = false
     try {
       const sharp = (await import('sharp')).default
@@ -276,19 +304,19 @@ async function writeCoverVariants(publicSlug: string, url: string) {
           sharp(source)
             .rotate()
             .resize({ width, withoutEnlargement: true })
-            .webp({ quality: 78 })
-            .toFile(join(dir, `${publicSlug}-${width}.webp`)),
+            .webp({ quality: width <= 192 ? 72 : 78 })
+            .toFile(join(dir, `${stem}-${width}.webp`)),
         ),
       )
       encoded = true
     } catch {
       for (const width of widths) {
-        writeFileSync(join(dir, `${publicSlug}-${width}.webp`), source)
+        writeFileSync(join(dir, `${stem}-${width}.webp`), source)
       }
     }
     return encoded || source.length > 0
   } catch (error) {
-    console.warn(`write-public-html: cover ${publicSlug} failed`, error)
+    console.warn(`write-public-html: ${label} failed`, error)
     return false
   }
 }

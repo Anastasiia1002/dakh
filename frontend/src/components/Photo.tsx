@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react'
-import { catalogCoverHref, catalogCoverSrcSet, localWebpHref, localWebpSrcSet } from '../lib/localPhoto'
+import {
+  catalogCoverHref,
+  catalogCoverSrcSet,
+  catalogGalleryHref,
+  catalogGallerySrcSet,
+  localWebpHref,
+  localWebpSrcSet,
+} from '../lib/localPhoto'
 
 type Props = {
   src: string
@@ -44,11 +51,24 @@ export function Photo({
 }: Props) {
   const [failed, setFailed] = useState(false)
   const [skipBuiltCover, setSkipBuiltCover] = useState(false)
+  const [skipBuiltGallery, setSkipBuiltGallery] = useState(false)
   const builtCover = Boolean(import.meta.env?.PROD && coverKey && !skipBuiltCover)
+  const gallerySrcSet =
+    import.meta.env?.PROD && !builtCover && !skipBuiltGallery
+      ? catalogGallerySrcSet(src, import.meta.env?.BASE_URL ?? '/')
+      : undefined
+  const gallerySrc =
+    import.meta.env?.PROD && !builtCover && !skipBuiltGallery
+      ? catalogGalleryHref(src, import.meta.env?.BASE_URL ?? '/')
+      : undefined
   const webpSrcSet =
-    localWebpSrcSet(src) ?? (builtCover && coverKey ? catalogCoverSrcSet(coverKey, import.meta.env?.BASE_URL ?? '/') : undefined)
+    localWebpSrcSet(src) ??
+    (builtCover && coverKey ? catalogCoverSrcSet(coverKey, import.meta.env?.BASE_URL ?? '/') : undefined) ??
+    gallerySrcSet
   const webpSrc =
-    localWebpHref(src) ?? (builtCover && coverKey ? catalogCoverHref(coverKey, import.meta.env?.BASE_URL ?? '/') : undefined)
+    localWebpHref(src) ??
+    (builtCover && coverKey ? catalogCoverHref(coverKey, import.meta.env?.BASE_URL ?? '/') : undefined) ??
+    gallerySrc
   const jpegSrcSet = webpSrcSet ? undefined : unsplashSrcSet(src)
   const srcSet = webpSrcSet ?? jpegSrcSet
   const layoutSizes = srcSet ? (sizes ?? '(max-width: 768px) 100vw, 72vw') : undefined
@@ -56,6 +76,7 @@ export function Photo({
   useEffect(() => {
     setFailed(false)
     setSkipBuiltCover(false)
+    setSkipBuiltGallery(false)
   }, [src, coverKey])
 
   if (failed) {
@@ -75,6 +96,10 @@ export function Photo({
       onError={() => {
         if (builtCover) {
           setSkipBuiltCover(true)
+          return
+        }
+        if (gallerySrcSet) {
+          setSkipBuiltGallery(true)
           return
         }
         setFailed(true)

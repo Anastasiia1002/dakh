@@ -43,6 +43,35 @@ test.describe('public site', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow')
   })
 
+  test('keeps listing headings sequential after the page title', async ({ page }) => {
+    await page.route('**/hotels/dakh/accommodations', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          hotelSlug: 'dakh',
+          accommodations: [
+            {
+              id: 'room-1',
+              slug: 'dakh-room-14-1',
+              name: 'Номер 14/1',
+              kind: 'ROOM',
+              description: 'Сніданок входить у проживання.',
+              maxGuests: 4,
+              images: [],
+              cover: null,
+              hotelSlug: 'dakh',
+            },
+          ],
+        }),
+      })
+    })
+    await page.goto('/rooms')
+    await expect(page.getByRole('heading', { level: 1, name: 'Номери' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: /Номер 14\/1/ })).toBeVisible()
+    await expect(page.locator('main h3')).toHaveCount(0)
+  })
+
   test('opens and closes the mobile menu from the keyboard', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
@@ -80,7 +109,7 @@ test.describe('public site', () => {
 })
 
 test.describe('responsive widths', () => {
-  for (const width of [320, 375, 768, 1280]) {
+  for (const width of [320, 360, 375, 390, 414, 430, 768, 820, 1024, 1280, 1440, 1920, 2560]) {
     test(`homepage fits ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 })
       await page.goto('/')
