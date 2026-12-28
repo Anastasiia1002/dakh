@@ -18,14 +18,14 @@ export function HomePage() {
     <>
       <section className="photo-grain relative min-h-[92vh]">
         <Photo
-          src={images.heroHouse}
-          alt="Фасад DAKH увечері в Мигові"
+          src={images.heroHouses}
+          alt="DAKH серед карпатського лісу"
           tone={false}
           priority
           sizes="100vw"
-          className="absolute inset-0 h-full w-full"
+          className="absolute inset-0 h-full w-full object-[50%_58%]"
         />
-        <div className="absolute inset-0 bg-wood/30" />
+        <div className="absolute inset-0 bg-wood/45" />
         <div className={`relative flex min-h-[92vh] flex-col items-center justify-center pt-24 text-center ${PAGE_SHELL}`}>
           <p className="kicker text-linen/80">DAKH · Мигове</p>
           <h1 className="-rotate-1 font-display text-5xl leading-[1.05] text-linen md:text-7xl">
@@ -59,7 +59,8 @@ export function HomePage() {
           </h2>
           <p className="mt-6 text-[0.95rem] leading-relaxed">
             DAKH — простір у Мигові, де сучасний спокій зустрічається з духом Карпат.
-            Унизу — ресторан: бануш як спогад, а не як страва з меню.
+            У нашому ресторані відкриваємо буковинську кухню в її сучасному прочитанні, з
+            повагою до традицій та любов’ю до смаків рідного краю.
           </p>
         </div>
         <div className="relative min-w-0">

@@ -30,6 +30,7 @@ export type Dish = {
   ingredients: string
   price: number
   image: string
+  imageClass?: string
 }
 
 const photo = (id: string, w = 1600) =>
@@ -85,15 +86,17 @@ export const site = {
 
 export const images = {
   heroHouse: asset('images/dakh-facade-night.jpg'),
+  heroHouses: asset('images/dakh-hero-houses.jpg'),
   pottery: asset('images/dakh-lounge.jpg'),
   diningRoom: asset('images/dakh-dining.jpg'),
-  borscht: photo('photo-1490645935967-10de6ba17061', 1800),
+  borscht: asset('images/dakh-borscht-rib.jpg'),
   dining: photo('photo-1559339352-11d035aa65de', 2000),
   chef: photo('photo-1556910103-1c02745aae4d', 1400),
   restaurantDark: photo('photo-1517248135467-4c7edcad34c4', 2000),
   restaurantHall: asset('images/dakh-restaurant-hall.jpg'),
-  interior: photo('photo-1414235077428-338989a2e8c0', 1400),
-  cocktail: photo('photo-1470337458703-46ad1756a187', 1200),
+  tableSetting: asset('images/dakh-table-setting.jpg'),
+  kitchenTeam: asset('images/dakh-kitchen-team.jpg'),
+  cocktail: asset('images/dakh-cocktail.jpg'),
   forest: photo('photo-1441974231531-c6227db76b6e', 1400),
   linenBed: photo('photo-1505693416388-ac5ce068fe85', 1600),
 }
@@ -221,11 +224,12 @@ export const dishes: Dish[] = [
   {
     slug: 'borshch',
     category: 'pershi',
-    name: 'Борщ на квасолі',
-    lead: 'Темний, з часником і пампушкою збоку.',
-    ingredients: 'Буряк, квасоля, яловичина, пастернак, часник, сметана.',
+    name: 'Борщ з копченим ребром',
+    lead: 'Наваристий борщ на копченому бульйоні зі свинячим ребром, буряком та квасолею. З легким ароматом диму та свіжою зеленню.',
+    ingredients: 'Копчений бульйон, свиняче ребро, буряк, квасоля, свіжа зелень.',
     price: 290,
-    image: photo('photo-1490645935967-10de6ba17061', 1200),
+    image: asset('images/dakh-borscht-rib.jpg'),
+    imageClass: 'object-[32%_50%]',
   },
   {
     slug: 'banush',
@@ -237,13 +241,14 @@ export const dishes: Dish[] = [
     image: photo('photo-1546069901-ba9599a7e63c', 1200),
   },
   {
-    slug: 'forel-gryby',
+    slug: 'forel-vershky',
     category: 'osnovni',
-    name: 'Форель з білими грибами',
-    lead: 'Перший подих карпатських лугів на тарілці.',
-    ingredients: 'Форель, білі гриби, вершкове масло, чебрець, печена картопля.',
+    name: 'Форель у вершковому соусі',
+    lead: 'Ніжна форель з кукурудзяною полентою, вершковим соусом, ароматною часниковою олією та мікрозеленню.',
+    ingredients: 'Форель, кукурудзяна полента, вершковий соус, часникова олія, мікрозелень.',
     price: 520,
-    image: photo('photo-1519708227418-c8fd9a32b7a2', 1200),
+    image: asset('images/dakh-trout-cream.jpg'),
+    imageClass: 'object-[48%_55%]',
   },
   {
     slug: 'telyatyna',
@@ -262,6 +267,16 @@ export const dishes: Dish[] = [
     ingredients: 'Тісто, картопля, цибуля, шкварки, сметана.',
     price: 270,
     image: photo('photo-1473093295043-cdd812d0e601', 1200),
+  },
+  {
+    slug: 'chorna-babka',
+    category: 'deserty',
+    name: 'Чорна бабка',
+    lead: 'Традиційний десерт буковинської кухні з молдовським корінням. Завдяки тривалому випіканню набуває насиченого карамельного смаку, темно-бурштинового кольору та ніжної, пористої текстури. Подаємо з карамеллю та хрусткою ліщиною.',
+    ingredients: 'Чорна бабка, карамель, ліщина.',
+    price: 220,
+    image: asset('images/dakh-chorna-babka.jpg'),
+    imageClass: 'object-[54%_50%]',
   },
   {
     slug: 'napoleon',
@@ -301,7 +316,7 @@ export const dishes: Dish[] = [
   },
 ]
 
-export const featuredDishes = ['borshch', 'forel-gryby', 'napoleon']
+export const featuredDishes = ['borshch', 'forel-vershky', 'chorna-babka']
   .map((slug) => dishes.find((dish) => dish.slug === slug))
   .filter((dish): dish is Dish => Boolean(dish))
 
