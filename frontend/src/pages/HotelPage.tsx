@@ -159,7 +159,13 @@ function ListingGrid({
   return (
     <div className={`grid gap-12 ${columns} ${className}`}>
       {items.map((item) => (
-        <RoomCard key={item.id} accommodation={item} stay={stay} photoClassName={photoClassName} />
+        <RoomCard
+          key={item.id}
+          accommodation={item}
+          stay={stay}
+          photoClassName={photoClassName}
+          headingLevel={2}
+        />
       ))}
     </div>
   )

@@ -37,6 +37,11 @@ jobs:
           VITE_BOOKING_ENABLED: "true"
           VITE_PUBLIC_SITE_ORIGIN: https://anastasiia1002.github.io
           VITE_ALLOW_INDEXING: "false"
+      - name: Verify private route shells
+        run: |
+          test -f dist/moie-bronyuvannya/index.html
+          test -f dist/bronuvannya/pidtverdzhennya/index.html
+          test -f dist/review/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist

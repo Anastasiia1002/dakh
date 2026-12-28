@@ -63,3 +63,33 @@ export function catalogCoverPreload(publicSlug: string, base: string) {
     imagesizes: '100vw',
   }
 }
+
+export const CATALOG_GALLERY_WIDTHS = [192, 800, 1280] as const
+
+/** Stable file stem from a catalog photo URL. Empty when the URL cannot be named safely. */
+export function catalogGalleryStem(url: string) {
+  try {
+    const name = new URL(url).pathname.split('/').pop() ?? ''
+    const stem = name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '')
+    return stem || undefined
+  } catch {
+    return undefined
+  }
+}
+
+export function catalogGalleryHref(
+  url: string,
+  base: string,
+  width: (typeof CATALOG_GALLERY_WIDTHS)[number] = 800,
+) {
+  const stem = catalogGalleryStem(url)
+  if (!stem) return undefined
+  return `${withBase(base)}images/gallery/${stem}-${width}.webp`
+}
+
+export function catalogGallerySrcSet(url: string, base: string) {
+  const stem = catalogGalleryStem(url)
+  if (!stem) return undefined
+  const root = withBase(base)
+  return CATALOG_GALLERY_WIDTHS.map((width) => `${root}images/gallery/${stem}-${width}.webp ${width}w`).join(', ')
+}

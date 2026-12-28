@@ -60,11 +60,21 @@ function DeferredGallery({
     const timer = window.setTimeout(() => setReady(true), 1)
     return () => window.clearTimeout(timer)
   }, [])
-  if (!ready) return <div className="mt-6 md:mt-8" aria-hidden="true" />
+  if (!ready) return <GalleryReserve />
   return (
-    <Suspense fallback={<div className="mt-6 md:mt-8" aria-hidden="true" />}>
+    <Suspense fallback={<GalleryReserve />}>
       <PhotoGallery images={images} lightboxImages={lightboxImages} title={title} />
     </Suspense>
+  )
+}
+
+function GalleryReserve() {
+  return (
+    <div className="mx-auto mt-6 max-w-6xl px-4 sm:mt-8 sm:px-6" aria-hidden="true">
+      <div className="h-10" />
+      <div className="mt-4 bg-beige" style={{ aspectRatio: '3 / 2' }} />
+      <div className="mt-3 h-16" />
+    </div>
   )
 }
 
@@ -165,11 +175,15 @@ function AccommodationDetail({ category, apiSlug }: { category: AccommodationCat
           <h1 className="max-w-4xl font-display text-5xl leading-[1.08] text-balance">{title}</h1>
         </header>
       ) : (
-        <div className="h-48 bg-beige" />
+        <div className="min-h-[42svh] bg-wood md:min-h-[56vh]" aria-hidden="true" />
       )}
 
-      {detail.status === 'ready' && room && images.length > 0 ? (
-        <DeferredGallery key={room.id} images={images} lightboxImages={images} title={title} />
+      {detail.status === 'loading' || (detail.status === 'ready' && room && images.length > 0) ? (
+        detail.status === 'ready' && room && images.length > 0 ? (
+          <DeferredGallery key={room.id} images={images} lightboxImages={images} title={title} />
+        ) : (
+          <GalleryReserve />
+        )
       ) : null}
 
       <section className={`mt-8 grid items-start gap-10 pb-28 lg:mt-14 lg:grid-cols-[minmax(0,1.86fr)_minmax(18rem,1fr)] lg:gap-14 lg:pb-24 ${PAGE_SHELL}`}>
