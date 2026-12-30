@@ -1,6 +1,5 @@
 import { site } from '../data/catalog'
 import { resolveHotelSlug, resolvePublicApiBaseUrl } from './publicBooking/config'
-import { cachedPublicGet } from './publicBooking/publicGetCache'
 
 export type PublicHotelContacts = {
   hotelSlug: string
@@ -127,17 +126,9 @@ async function fetchPublicHotelContacts(fetchImpl: typeof fetch): Promise<Resolv
   const slug = resolveHotelSlug()
   const path = `/hotels/${encodeURIComponent(slug)}`
   try {
-    const payload = await cachedPublicGet(
-      `${base}|${path}`,
-      async () => {
-        const response = await fetchImpl(`${base.replace(/\/+$/, '')}${path}`)
-        if (!response.ok) throw new Error('PUBLIC_HOTEL_CONTACTS_UNAVAILABLE')
-        return (await response.json()) as PublicHotelContacts
-      },
-      undefined,
-      PUBLIC_CONTACT_CACHE_TTL_MS,
-    )
-    return resolveHotelContacts(payload)
+    const response = await fetchImpl(`${base.replace(/\/+$/, '')}${path}`)
+    if (!response.ok) throw new Error('PUBLIC_HOTEL_CONTACTS_UNAVAILABLE')
+    return resolveHotelContacts((await response.json()) as PublicHotelContacts)
   } catch {
     return cached?.value ?? APPROVED_CONTACT_FALLBACK
   }
