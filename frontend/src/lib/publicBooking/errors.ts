@@ -55,7 +55,8 @@ const SAFE_COPY: Record<string, string> = {
   RATE_LIMITED: 'Забагато запитів — спробуйте пізніше.',
   OTP_COOLDOWN: 'Зачекайте, перш ніж надіслати код ще раз.',
   OTP_RATE_LIMITED: 'Забагато спроб підтвердження. Спробуйте пізніше.',
-  INVALID_CODE: 'Невірний або прострочений код.',
+  INVALID_CODE: 'Невірний код підтвердження.',
+  OTP_EXPIRED: 'Термін дії коду минув. Надішліть новий код.',
   INTENT_EXPIRED: 'Час на підтвердження минув. Почніть бронювання знову.',
   QUOTE_INVALID: 'Розрахунок застарів. Оберіть дати ще раз.',
   INTENT_NOT_FOUND: 'Заявку не знайдено.',
@@ -90,6 +91,9 @@ export function errorCopy(error: unknown): string {
     }
     if (error.error === 'VALIDATION_ERROR' && (!error.message || error.message === GENERIC_VALIDATION_MESSAGE)) {
       return SAFE_COPY.VALIDATION_ERROR
+    }
+    if (SAFE_COPY[error.error] && (error.error === 'INVALID_CODE' || error.error === 'OTP_EXPIRED' || error.error === 'RATE_LIMITED' || error.error === 'OTP_RATE_LIMITED' || error.error === 'OTP_COOLDOWN')) {
+      return SAFE_COPY[error.error]
     }
     if (error.message && error.error !== 'INTERNAL_ERROR') return error.message
     return SAFE_COPY[error.error] ?? 'Не вдалося виконати запит бронювання.'

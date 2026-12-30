@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { addDays, todayIso } from '../format'
 import type {
@@ -96,6 +97,12 @@ describe('stay helpers', () => {
       to: '2026-12-26',
     })
     assert.equal(calendarRangeForStay('', '', { from: '2026-01-01', to: '2026-02-01' })?.from, '2026-01-01')
+    const calendarHook = readFileSync(new URL('./useAvailabilityCalendar.ts', import.meta.url), 'utf8')
+    assert.match(calendarHook, /\[from, requestKey, requestedHotel, roomTypeId, split, to\]/)
+    assert.doesNotMatch(calendarHook, /\[range, requestKey/)
+    const flow = readFileSync(new URL('../../pages/BookingFlow.tsx', import.meta.url), 'utf8')
+    assert.match(flow, /wizard !== 'confirm'/)
+    assert.match(flow, /An empty URL must not wipe them/)
   })
 
   it('accepts a 1–30 night stay and rejects a 31st night', () => {

@@ -44,9 +44,10 @@ describe('public API errors', () => {
 
   it('maps OTP, intent, confirmation and delivery failures to guest-safe copy', () => {
     const cases = [
-      ['INVALID_CODE', 401, 'Невірний або прострочений код'],
-      ['OTP_COOLDOWN', 429, 'Зачекайте перед повторним надсиланням коду'],
-      ['OTP_RATE_LIMITED', 429, 'Перевищено кількість спроб перевірки'],
+      ['INVALID_CODE', 401, 'Невірний код підтвердження.'],
+      ['OTP_EXPIRED', 401, 'Термін дії коду минув. Надішліть новий код.'],
+      ['OTP_COOLDOWN', 429, 'Зачекайте, перш ніж надіслати код ще раз.'],
+      ['OTP_RATE_LIMITED', 429, 'Забагато спроб підтвердження. Спробуйте пізніше.'],
       ['INTENT_EXPIRED', 409, 'Термін дії заявки закінчився'],
       ['CONFIRMATION_NOT_FOUND', 404, 'Підтвердження не знайдено'],
       ['PUBLIC_BOOKING_UNAVAILABLE', 404, 'Публічне бронювання недоступне'],

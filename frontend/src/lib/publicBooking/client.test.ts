@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
-import { describe, it } from 'node:test'
+import { beforeEach, describe, it } from 'node:test'
 import { PublicBookingClient } from './client'
 import { availabilityQueryFromParty, calendarQueryFromParty } from './stay'
 import { PublicApiError } from './errors'
+import { clearPublicGetCache } from './publicGetCache'
 
 const availabilityOk = {
   checkIn: '2026-12-01',
@@ -63,6 +64,10 @@ function jsonResponse(body: unknown, status = 200) {
 }
 
 describe('PublicBookingClient', () => {
+  beforeEach(() => {
+    clearPublicGetCache()
+  })
+
   it('requests availability with the documented query string', async () => {
     const calls: unknown[] = []
     const fetchMock: typeof fetch = async (input, init) => {
@@ -107,6 +112,17 @@ describe('PublicBookingClient', () => {
     )
     assert.equal(result.roomTypes.length, 1)
     assert.equal(result.roomTypes[0]?.nightlyStartingPrice, '4500.00')
+
+    const duplicate = await client.availability(
+      availabilityQueryFromParty({
+        checkIn: '2026-12-01',
+        checkOut: '2026-12-03',
+        adults: 2,
+        children: 0,
+      })!,
+    )
+    assert.equal(calls.length, 2)
+    assert.equal(duplicate.roomTypes[0]?.nightlyStartingPrice, '4500.00')
     assert.equal(result.roomTypes[0]?.ratePlans.length, 2)
     assert.equal(result.roomTypes[0]?.ratePlans[0]?.ratePlanId, '22222222-2222-4222-8222-222222222222')
     assert.equal(result.roomTypes[0]?.ratePlans[0]?.totalAmount, '9000.00')

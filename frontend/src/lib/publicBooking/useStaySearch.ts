@@ -149,34 +149,54 @@ export function useStaySearch(
     const availabilityQuery = availabilityQueryFromParty({ checkIn, checkOut, adults, children, kind })
     if (!availabilityQuery) return
     const controller = new AbortController()
-    publicBookingClient
-      .availability(availabilityQuery, { signal: controller.signal }, requestedHotel)
-      .then((response) => {
-        if (!shouldApplyResponse(requestedKey, latestAvailabilityKey.current)) return
-        setAvailability(response)
-        setAvailabilityError('')
-        setAvailabilityReadyKey(requestedKey)
-      })
-      .catch((error: unknown) => {
-        if (isAbortError(error) || !shouldApplyResponse(requestedKey, latestAvailabilityKey.current)) return
-        const rejection = stayRejection(error)
-        setAvailability(null)
-        setAvailabilityError(rejection?.message ?? errorCopy(error))
-        setAvailabilityReadyKey(requestedKey)
-        if (rejection && rejection.kind !== 'guests') {
-          rejectionSerial.current += 1
-          setStayRejectionState({
-            id: rejectionSerial.current,
-            kind: rejection.kind,
-            message: rejection.message,
-            checkIn,
-            checkOut,
-            guestCount,
-          })
-        }
-      })
+    let retryTimer = 0
+    let attempts = 0
 
-    return () => controller.abort()
+    const failAvailability = (error: unknown) => {
+      const rejection = stayRejection(error)
+      setAvailability(null)
+      setAvailabilityError(rejection?.message ?? errorCopy(error))
+      setAvailabilityReadyKey(requestedKey)
+      if (rejection && rejection.kind !== 'guests') {
+        rejectionSerial.current += 1
+        setStayRejectionState({
+          id: rejectionSerial.current,
+          kind: rejection.kind,
+          message: rejection.message,
+          checkIn,
+          checkOut,
+          guestCount,
+        })
+      }
+    }
+
+    const loadAvailability = () => {
+      attempts += 1
+      publicBookingClient
+        .availability(availabilityQuery, { signal: controller.signal }, requestedHotel)
+        .then((response) => {
+          if (!shouldApplyResponse(requestedKey, latestAvailabilityKey.current)) return
+          setAvailability(response)
+          setAvailabilityError('')
+          setAvailabilityReadyKey(requestedKey)
+        })
+        .catch((error: unknown) => {
+          if (isAbortError(error) || !shouldApplyResponse(requestedKey, latestAvailabilityKey.current)) return
+          const wait = retryAfterSeconds(error)
+          if (isPublicApiError(error) && error.error === 'RATE_LIMITED' && wait != null && attempts < 3) {
+            retryTimer = window.setTimeout(loadAvailability, Math.max(1, wait) * 1000)
+            return
+          }
+          failAvailability(error)
+        })
+    }
+
+    loadAvailability()
+
+    return () => {
+      window.clearTimeout(retryTimer)
+      controller.abort()
+    }
   }, [adults, availabilityKey, checkIn, checkOut, children, guestCount, kind, requestedHotel])
 
   useEffect(() => {
