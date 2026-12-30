@@ -11,7 +11,7 @@ export function ContactChannelLinks({ channels }: { channels: readonly ContactCh
             <a
               href={channel.href}
               target={channel.external ? '_blank' : undefined}
-              rel={channel.external ? 'noreferrer' : undefined}
+              rel={channel.external ? 'noopener noreferrer' : undefined}
               aria-label={name}
               className="inline-flex min-h-11 items-center gap-3 py-1 transition-colors hover:text-clay focus-visible:text-clay focus-visible:outline-none"
             >

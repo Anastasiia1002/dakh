@@ -1,4 +1,5 @@
 import { site } from '../data/catalog'
+import { APPROVED_CONTACT_FALLBACK, type ResolvedHotelContacts } from './publicHotelContacts'
 import { publicSummary, publicTitle } from './catalog/display'
 import { PUBLIC_OFFER_NOTICE } from './publicOffer'
 
@@ -244,12 +245,12 @@ export function sitemapLocations(paths: readonly string[], origin = publicSiteOr
   return [...new Set(locations)]
 }
 
-function postalAddress() {
+function postalAddress(contacts: ResolvedHotelContacts = APPROVED_CONTACT_FALLBACK) {
   return {
     '@type': 'PostalAddress',
-    streetAddress: site.address,
-    addressLocality: site.city,
-    addressRegion: site.region,
+    streetAddress: contacts.address ?? site.address,
+    addressLocality: contacts.city ?? site.city,
+    addressRegion: contacts.country ?? site.region,
     addressCountry: 'UA',
   }
 }
@@ -262,26 +263,35 @@ function geoPoint() {
   }
 }
 
-export function hotelJsonLd(pageUrl = canonicalUrl('/'), image = shareImageUrl()) {
+export function hotelJsonLd(
+  pageUrl = canonicalUrl('/'),
+  image = shareImageUrl(),
+  contacts: ResolvedHotelContacts = APPROVED_CONTACT_FALLBACK,
+) {
+  const sameAs = [contacts.instagramUrl, contacts.facebookUrl, contacts.telegramUrl].filter(
+    (href): href is string => Boolean(href),
+  )
   return {
     '@context': 'https://schema.org',
     '@type': 'Hotel',
-    name: site.hotel,
+    name: contacts.name || site.hotel,
     description: DEFAULT_SEO.description,
     url: pageUrl,
     image,
-    address: postalAddress(),
-    telephone: site.phones[0],
-    email: site.email,
-    checkinTime: site.checkIn,
-    checkoutTime: site.checkOut,
+    address: postalAddress(contacts),
+    telephone: contacts.phones[0] ?? site.phones[0],
+    email: contacts.email ?? site.email,
+    checkinTime: contacts.checkIn ?? site.checkIn,
+    checkoutTime: contacts.checkOut ?? site.checkOut,
     geo: geoPoint(),
+    ...(sameAs.length > 0 ? { sameAs } : {}),
   }
 }
 
 export function restaurantJsonLd(
   pageUrl = canonicalUrl('/menu'),
   image = shareImageUrl(),
+  contacts: ResolvedHotelContacts = APPROVED_CONTACT_FALLBACK,
 ) {
   return {
     '@context': 'https://schema.org',
@@ -290,8 +300,8 @@ export function restaurantJsonLd(
     description: PUBLIC_SEO_ROUTES.find((route) => route.path === '/menu')?.description,
     url: pageUrl,
     image,
-    address: postalAddress(),
-    telephone: site.phones[0],
+    address: postalAddress(contacts),
+    telephone: contacts.phones[0] ?? site.phones[0],
     servesCuisine: 'Ukrainian',
     geo: geoPoint(),
   }
@@ -344,14 +354,15 @@ export function structuredDataForPath(
   detail?: { name: string; maxGuests: number; description: string; image?: string },
   origin = publicSiteOrigin(),
   base = canonicalBase(origin),
+  contacts: ResolvedHotelContacts = APPROVED_CONTACT_FALLBACK,
 ) {
   const path = sharePath(pathname)
   const image = shareImageUrl(origin, base)
-  if (path === '/menu') return restaurantJsonLd(canonicalUrl('/menu', origin, base), image)
+  if (path === '/menu') return restaurantJsonLd(canonicalUrl('/menu', origin, base), image, contacts)
   if (detail && (path.startsWith('/rooms/') || path.startsWith('/houses/'))) {
     return accommodationJsonLd({ path, ...detail, image: detail.image || image }, origin, base)
   }
-  return hotelJsonLd(canonicalUrl('/', origin, base), image)
+  return hotelJsonLd(canonicalUrl('/', origin, base), image, contacts)
 }
 
 export function robotsTxt(origin = publicSiteOrigin(), base = canonicalBase(origin), allowIndexing = indexingAllowed()) {

@@ -34,6 +34,14 @@ export function TelegramIcon({ className }: { className?: string }) {
   )
 }
 
+export function FacebookIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+      <path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h2.6l.4-3H13v-2c0-.6.4-1 1-1z" />
+    </svg>
+  )
+}
+
 export function InstagramIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -49,5 +57,6 @@ export function ContactChannelIcon({ id, className }: { id: string; className?: 
   if (id === 'viber') return <ViberIcon className={className} />
   if (id === 'telegram') return <TelegramIcon className={className} />
   if (id === 'instagram') return <InstagramIcon className={className} />
+  if (id === 'facebook') return <FacebookIcon className={className} />
   return <PhoneIcon className={className} />
 }

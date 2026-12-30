@@ -51,8 +51,10 @@ export function instagramProfileEmbedSrc(href = site.instagram) {
   }
 }
 
-export function officialSocials(source: Pick<typeof site, 'instagram'> = site): OfficialSocial[] {
-  const candidates = [{ href: source.instagram }]
+export function officialSocials(
+  source: { instagram?: string | null; facebook?: string | null } = { instagram: site.instagram },
+): OfficialSocial[] {
+  const candidates = [{ href: source.instagram ?? '' }, { href: source.facebook ?? '' }]
   const seen = new Set<string>()
   const items: OfficialSocial[] = []
   for (const candidate of candidates) {

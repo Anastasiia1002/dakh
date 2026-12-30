@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { ContactChannelLinks } from '../components/ContactChannelLinks'
 import { LocationMap } from '../components/LocationMap'
 import { site } from '../data/catalog'
-import { contactPageChannels } from '../lib/contactChannels'
+import { contactPageChannels, publicContactChannels } from '../lib/contactChannels'
+import { usePublicHotelContacts } from '../lib/usePublicHotelContacts'
 import { emailError } from '../lib/email'
 import {
   CONTACT_ACCEPTED_COPY,
@@ -74,6 +75,7 @@ const tap = 'block py-1 transition-colors hover:text-clay focus-visible:outline-
 const cta = `${siteBtnPrimary} w-full`
 
 export function ContactPage() {
+  const contacts = usePublicHotelContacts()
   const [accepted, setAccepted] = useState(false)
   const [sending, setSending] = useState(false)
   const [notice, setNotice] = useState('')
@@ -188,30 +190,51 @@ export function ContactPage() {
       <div className="mt-12 grid gap-12 md:grid-cols-2 md:items-stretch md:gap-16">
         <section className="flex flex-col" aria-label="Телефон і пошта">
           <div className="divide-y divide-wood/10">
-            <Row label="Телефон">
-              <a href={site.phoneHrefs[0]} className={`${tap} font-display text-3xl leading-tight`}>
-                {site.phones[0]}
-              </a>
-              <a href={site.phoneHrefs[1]} className={`${tap} mt-1 font-display text-3xl leading-tight`}>
-                {site.phones[1]}
-              </a>
-            </Row>
+            {contacts.phones.length > 0 ? (
+              <Row label="Телефон">
+                {contacts.phones.map((phone, index) => (
+                  <a
+                    key={phone}
+                    href={contacts.phoneHrefs[index]}
+                    className={`${tap} font-display text-3xl leading-tight ${index > 0 ? 'mt-1' : ''}`}
+                  >
+                    {phone}
+                  </a>
+                ))}
+              </Row>
+            ) : null}
 
-            <Row label="Пошта">
-              <a href={`mailto:${site.email}`} className={`${tap} text-lg`}>
-                {site.email}
-              </a>
-            </Row>
+            {contacts.email ? (
+              <Row label="Пошта">
+                <a href={`mailto:${contacts.email}`} className={`${tap} break-all text-lg`}>
+                  {contacts.email}
+                </a>
+              </Row>
+            ) : null}
 
-            <Row label="Зв’язок">
-              <ContactChannelLinks channels={contactPageChannels()} />
-            </Row>
+            {(contacts.source === 'fallback' ? contactPageChannels() : publicContactChannels(contacts)).length > 0 ? (
+              <Row label="Зв’язок">
+                <ContactChannelLinks
+                  channels={contacts.source === 'fallback' ? contactPageChannels() : publicContactChannels(contacts)}
+                />
+              </Row>
+            ) : null}
 
-            <Row label="Проживання">
-              <p>
-                Заїзд з {site.checkIn} · виїзд до {site.checkOut}
-              </p>
-            </Row>
+            {contacts.receptionHours ? (
+              <Row label="Рецепція">
+                <p>{contacts.receptionHours}</p>
+              </Row>
+            ) : null}
+
+            {contacts.checkIn || contacts.checkOut ? (
+              <Row label="Проживання">
+                <p>
+                  {contacts.checkIn ? `Заїзд з ${contacts.checkIn}` : null}
+                  {contacts.checkIn && contacts.checkOut ? ' · ' : null}
+                  {contacts.checkOut ? `виїзд до ${contacts.checkOut}` : null}
+                </p>
+              </Row>
+            ) : null}
           </div>
 
           {bookingEnabled ? (
@@ -224,9 +247,11 @@ export function ContactPage() {
         <section className="flex flex-col" aria-label="Адреса і як доїхати">
           <Row label="Адреса">
             <a href={site.map.place} target="_blank" rel="noreferrer" className={tap}>
-              {site.address}
+              {contacts.address ?? site.address}
               <br />
-              {site.region}
+              {contacts.city || contacts.country
+                ? [contacts.city, contacts.country].filter(Boolean).join(', ')
+                : site.region}
             </a>
           </Row>
 

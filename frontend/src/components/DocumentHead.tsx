@@ -14,6 +14,7 @@ import {
   structuredDataForPath,
   type PublicSeoRoute,
 } from '../lib/seo'
+import { usePublicHotelContacts } from '../lib/usePublicHotelContacts'
 
 function upsertMeta(selector: string, attributes: Record<string, string>) {
   let node = document.head.querySelector(selector) as HTMLMetaElement | HTMLLinkElement | null
@@ -58,6 +59,7 @@ function breadcrumbsFor(pathname: string, title: string) {
 
 export function DocumentHead() {
   const { pathname } = useLocation()
+  const contacts = usePublicHotelContacts()
   const override = usePageSeo()
   const routeSeo = seoForPath(pathname)
   const seo =
@@ -92,7 +94,7 @@ export function DocumentHead() {
       json.setAttribute('type', 'application/ld+json')
       document.head.appendChild(json)
     }
-    json.textContent = JSON.stringify(structuredDataForPath(pathname))
+    json.textContent = JSON.stringify(structuredDataForPath(pathname, undefined, origin, canonicalBase(origin), contacts))
     const crumbs = breadcrumbsFor(pathname, seo.title)
     let crumbNode = document.getElementById('dakh-breadcrumb-jsonld')
     if (crumbs) {
@@ -128,7 +130,7 @@ export function DocumentHead() {
     } else if (existing) {
       existing.remove()
     }
-  }, [canonical, image, pathname, robots, seo.description, seo.index, seo.path, seo.title])
+  }, [canonical, contacts, image, pathname, robots, seo.description, seo.index, seo.path, seo.title])
 
   return null
 }

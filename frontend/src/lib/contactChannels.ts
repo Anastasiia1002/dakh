@@ -1,4 +1,5 @@
 import { site } from '../data/catalog'
+import type { ResolvedHotelContacts } from './publicHotelContacts'
 import { officialSocials, type OfficialSocial } from './siteSocials'
 
 export type ContactChannel = {
@@ -64,4 +65,24 @@ export function contactPageChannels(
   return widgetContactChannels(source).filter(
     (channel) => channel.id !== 'telegram' || Boolean(namedTelegramHref(channel.href)),
   )
+}
+
+export function publicContactChannels(contacts: ResolvedHotelContacts): ContactChannel[] {
+  const channels: ContactChannel[] = []
+  if (contacts.whatsappUrl) {
+    channels.push({ id: 'whatsapp', label: 'WhatsApp', href: contacts.whatsappUrl, external: true })
+  }
+  if (contacts.viberUrl) {
+    channels.push({ id: 'viber', label: 'Viber', href: contacts.viberUrl })
+  }
+  if (contacts.telegramUrl) {
+    channels.push({ id: 'telegram', label: 'Telegram', href: contacts.telegramUrl, external: true })
+  }
+  if (contacts.instagramUrl) {
+    channels.push({ id: 'instagram', label: 'Instagram', href: contacts.instagramUrl, external: true })
+  }
+  if (contacts.facebookUrl) {
+    channels.push({ id: 'facebook', label: 'Facebook', href: contacts.facebookUrl, external: true })
+  }
+  return channels
 }

@@ -8,9 +8,12 @@ import { DakhLogo } from './BrandMarks'
 import { PublicOfferLink } from './PublicOfferLink'
 import { QuickActions } from './QuickActions'
 import { PAGE_SHELL } from '../lib/layout'
-import { PhoneIcon } from './ContactChannelIcon'
+import { ContactChannelIcon, PhoneIcon } from './ContactChannelIcon'
 import { siteBtnPrimary } from '../lib/siteChrome'
 import { normalizePublicPath } from '../lib/seo'
+import { publicContactChannels } from '../lib/contactChannels'
+import { usePublicHotelContacts } from '../lib/usePublicHotelContacts'
+import type { ResolvedHotelContacts } from '../lib/publicHotelContacts'
 
 const bookingEnabled = import.meta.env?.VITE_BOOKING_ENABLED === 'true'
 
@@ -30,22 +33,28 @@ const headerPhone =
 function HeaderActions({
   className = '',
   onNavigate,
+  contacts,
 }: {
   className?: string
   onNavigate?: () => void
+  contacts: ResolvedHotelContacts
 }) {
+  const phone = contacts.phones[0]
+  const href = contacts.phoneHrefs[0]
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
+      {phone && href ? (
       <a
-        href={site.phoneHrefs[0]}
+        href={href}
         className={headerPhone}
-        aria-label={`Подзвонити ${site.phones[0]}`}
+        aria-label={`Подзвонити ${phone}`}
       >
         <span className="header-phone-icon inline-flex">
           <PhoneIcon className="size-4" />
         </span>
         Подзвонити
       </a>
+      ) : null}
       {bookingEnabled ? (
         <Link to="/bronuvannya" onClick={onNavigate} className={`${siteBtnPrimary} px-5 lg:hidden`}>
           Забронювати
@@ -76,6 +85,7 @@ function ScrollToTop() {
 
 export function Layout() {
   const { pathname } = useLocation()
+  const contacts = usePublicHotelContacts()
   const [menuPath, setMenuPath] = useState(pathname)
   const [open, setOpen] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
@@ -159,7 +169,7 @@ export function Layout() {
             ))}
           </nav>
           <div className="flex shrink-0 items-center gap-2">
-            <HeaderActions className="hidden lg:flex" />
+            <HeaderActions className="hidden lg:flex" contacts={contacts} />
             <button
               ref={menuButtonRef}
               type="button"
@@ -193,7 +203,7 @@ export function Layout() {
                 {item.label}
               </NavLink>
             ))}
-            <HeaderActions className="mt-4 w-full flex-col items-stretch [&_a]:w-full" onNavigate={() => setOpen(false)} />
+            <HeaderActions className="mt-4 w-full flex-col items-stretch [&_a]:w-full" onNavigate={() => setOpen(false)} contacts={contacts} />
           </div>
         ) : null}
       </header>
@@ -239,29 +249,67 @@ export function Layout() {
           </div>
           <div className="text-sm">
             <p className="kicker mb-3 text-wood/80">Контакти</p>
-            <p className="text-[0.68rem] text-wood/80">Телефон</p>
-            <a href={site.phoneHrefs[0]} className="block min-h-11 py-2">
-              {site.phones[0]}
-            </a>
-            <a href={site.phoneHrefs[1]} className="block min-h-11 py-2">
-              {site.phones[1]}
-            </a>
-            <p className="mt-3 text-[0.68rem] text-wood/80">Пошта</p>
-            <a href={`mailto:${site.email}`} className="block min-h-11 py-2">
-              {site.email}
-            </a>
-            <p className="mt-3 text-[0.68rem] text-wood/80">Адреса</p>
-            <a href={site.map.place} target="_blank" rel="noreferrer" className="mt-1 block min-h-11 py-2">
-              {site.address}
-              <br />
-              {site.region}
-            </a>
+            {contacts.phones.length > 0 ? (
+              <>
+                <p className="text-[0.68rem] text-wood/80">Телефон</p>
+                {contacts.phones.map((phone, index) => (
+                  <a key={phone} href={contacts.phoneHrefs[index]} className="block min-h-11 py-2">
+                    {phone}
+                  </a>
+                ))}
+              </>
+            ) : null}
+            {contacts.email ? (
+              <>
+                <p className="mt-3 text-[0.68rem] text-wood/80">Пошта</p>
+                <a href={`mailto:${contacts.email}`} className="block min-h-11 break-all py-2">
+                  {contacts.email}
+                </a>
+              </>
+            ) : null}
+            {contacts.address ? (
+              <>
+                <p className="mt-3 text-[0.68rem] text-wood/80">Адреса</p>
+                <a href={site.map.place} target="_blank" rel="noreferrer" className="mt-1 block min-h-11 py-2">
+                  {contacts.address}
+                  {contacts.city || contacts.country ? (
+                    <>
+                      <br />
+                      {[contacts.city, contacts.country].filter(Boolean).join(', ')}
+                    </>
+                  ) : null}
+                </a>
+              </>
+            ) : null}
+            {contacts.receptionHours ? (
+              <>
+                <p className="mt-3 text-[0.68rem] text-wood/80">Рецепція</p>
+                <p className="mt-1 min-h-11 py-2">{contacts.receptionHours}</p>
+              </>
+            ) : null}
+            {publicContactChannels(contacts).length > 0 ? (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {publicContactChannels(contacts).map((channel) => (
+                  <a
+                    key={channel.id}
+                    href={channel.href}
+                    className="inline-flex size-11 items-center justify-center rounded-full border border-wood/15 text-wood"
+                    aria-label={channel.label}
+                    {...(channel.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  >
+                    <ContactChannelIcon id={channel.id} className="size-5" />
+                  </a>
+                ))}
+              </div>
+            ) : null}
           </div>
         </div>
         <div className={`${PAGE_SHELL} flex justify-between gap-4 border-t border-wood/10 py-5 text-[0.72rem] text-wood/80`}>
           <span>© {new Date().getFullYear()} DAKH. Усі права захищені.</span>
           <span>
-            Заїзд {site.checkIn} · виїзд {site.checkOut}
+            {contacts.checkIn || contacts.checkOut
+              ? `Заїзд ${contacts.checkIn ?? '—'} · виїзд ${contacts.checkOut ?? '—'}`
+              : null}
           </span>
         </div>
       </footer>
