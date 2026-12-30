@@ -22,14 +22,16 @@ export function useAvailabilityCalendar(
 ) {
   const configured = isPublicApiConfigured()
   const requestedHotel = hotelSlug?.trim() ?? ''
-  const hotelMissing = Boolean(range && configured && !requestedHotel)
+  const from = range?.from ?? ''
+  const to = range?.to ?? ''
+  const hotelMissing = Boolean(from && to && configured && !requestedHotel)
   const split = useMemo(
     () => guestComposition(party.adults, party.children),
     [party.adults, party.children],
   )
   const requestKey =
-    range && configured && requestedHotel && split
-      ? `${requestedHotel}|${range.from}|${range.to}|${split.guestCount}|${split.adults}|${split.children}|${roomTypeId}|${reloadKey}`
+    from && to && configured && requestedHotel && split
+      ? `${requestedHotel}|${from}|${to}|${split.guestCount}|${split.adults}|${split.children}|${roomTypeId}|${reloadKey}`
       : ''
   const latestKey = useRef(requestKey)
   const [roomTypes, setRoomTypes] = useState<PublicCalendarRoomType[]>([])
@@ -43,11 +45,11 @@ export function useAvailabilityCalendar(
   }, [requestKey])
 
   useEffect(() => {
-    if (!requestKey || !range || !split) return
+    if (!requestKey || !from || !to || !split) return
     const requestedKey = requestKey
     const query = calendarQueryFromParty({
-      from: range.from,
-      to: range.to,
+      from,
+      to,
       adults: split.adults,
       children: split.children,
       roomTypeId,
@@ -60,8 +62,8 @@ export function useAvailabilityCalendar(
         if (!shouldApplyResponse(requestedKey, latestKey.current)) return
         if (
           !isCalendarResponse(response) ||
-          response.from !== range.from ||
-          response.to !== range.to ||
+          response.from !== from ||
+          response.to !== to ||
           !calendarMatchesParty(response, split)
         ) {
           setRoomTypes([])
@@ -86,7 +88,7 @@ export function useAvailabilityCalendar(
         setReadyKey(requestedKey)
       })
     return () => controller.abort()
-  }, [range, requestKey, requestedHotel, roomTypeId, split])
+  }, [from, requestKey, requestedHotel, roomTypeId, split, to])
 
   const status: CalendarLoadStatus = hotelMissing
     ? 'error'

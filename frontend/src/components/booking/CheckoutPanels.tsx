@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { GuestFieldErrors } from '../../lib/publicBooking'
 import {
   authoritativeStayTotal,
@@ -63,9 +63,26 @@ export function OtpPanel({
 }) {
   const [editing, setEditing] = useState(false)
   const [nextEmail, setNextEmail] = useState(() => (email.includes('*') ? '' : email))
+  const [nowMs, setNowMs] = useState(() => Date.now())
   function digitsFrom(value: string) {
     return value.replace(/\D/g, '').slice(0, 6)
   }
+  useEffect(() => {
+    const tick = () => setNowMs(Date.now())
+    const timer = window.setInterval(tick, 1000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') tick()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [otpExpiresAt])
+  const expiresAtMs = otpExpiresAt ? Date.parse(otpExpiresAt) : Number.NaN
+  const remainingSeconds = Number.isFinite(expiresAtMs) ? Math.max(0, Math.ceil((expiresAtMs - nowMs) / 1000)) : 0
+  const remainingLabel = `${String(Math.floor(remainingSeconds / 60)).padStart(2, '0')}:${String(remainingSeconds % 60).padStart(2, '0')}`
+  const otpExpired = Boolean(otpExpiresAt) && remainingSeconds <= 0
 
   return (
     <div>
@@ -130,7 +147,13 @@ export function OtpPanel({
         />
       </label>
       {otpExpiresAt ? (
-        <p className="mt-2 text-[0.72rem] text-wood/80">Код дійсний до {new Date(otpExpiresAt).toLocaleTimeString('uk-UA')}</p>
+        <p className="mt-2 text-[0.72rem] text-wood/80">
+          {otpExpired ? (
+            <span role="status">Термін дії коду минув. Надішліть новий код.</span>
+          ) : (
+            `Код дійсний ще ${remainingLabel}`
+          )}
+        </p>
       ) : null}
       {error ? (
         <p className="mt-3 text-sm text-clay" role="alert">
@@ -139,7 +162,7 @@ export function OtpPanel({
       ) : null}
       <button
         type="button"
-        disabled={busy || code.length !== 6}
+        disabled={busy || code.length !== 6 || otpExpired}
         onClick={onConfirm}
         className={`mt-6 w-full ${bookingBtnPrimary}`}
       >
@@ -151,7 +174,7 @@ export function OtpPanel({
         onClick={onResend}
         className={`mt-3 w-full ${bookingBtnGhost}`}
       >
-        {cooldownLeft > 0 ? `Надіслати знову через ${cooldownLeft} с` : 'Надіслати код знову'}
+        {cooldownLeft > 0 ? `Надіслати повторно через ${cooldownLeft} с` : 'Надіслати код повторно'}
       </button>
     </div>
   )

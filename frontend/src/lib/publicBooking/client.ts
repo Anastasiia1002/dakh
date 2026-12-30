@@ -1,6 +1,7 @@
 import { isPublicHotelSlug, parseAccommodationDetail, parseAccommodationList } from './accommodation'
 import { isBookingEnabled, resolveHotelSlug, resolvePublicApiBaseUrl } from './config'
 import { PublicApiError, parseApiError } from './errors'
+import { cachedPublicGet } from './publicGetCache'
 import { bookingTargetAllowsWrites } from './productionApiUrl'
 import type {
   PublicAccommodation,
@@ -132,7 +133,7 @@ export class PublicBookingClient {
     return payload as T
   }
 
-  availability(
+  async availability(
     query: PublicAvailabilityQuery,
     init: RequestInit = {},
     hotelSlug?: string,
@@ -144,17 +145,19 @@ export class PublicBookingClient {
     appendGuestParty(params, query)
     if (query.roomTypeId) params.set('roomTypeId', query.roomTypeId)
     if (query.kind) params.set('kind', query.kind)
-    return this.request<PublicAvailabilityResponse>(`${this.hotelPath('/availability', hotelSlug)}?${params}`, init)
+    const path = `${this.hotelPath('/availability', hotelSlug)}?${params}`
+    return cachedPublicGet(`${this.requireBase()}|${path}`, () => this.request<PublicAvailabilityResponse>(path), init.signal ?? undefined)
   }
 
-  calendar(query: PublicCalendarQuery, init: RequestInit = {}, hotelSlug?: string): Promise<PublicCalendarResponse> {
+  async calendar(query: PublicCalendarQuery, init: RequestInit = {}, hotelSlug?: string): Promise<PublicCalendarResponse> {
     const params = new URLSearchParams({
       from: query.from,
       to: query.to,
     })
     appendGuestParty(params, query)
     if (query.roomTypeId) params.set('roomTypeId', query.roomTypeId)
-    return this.request<PublicCalendarResponse>(`${this.hotelPath('/availability/calendar', hotelSlug)}?${params}`, init)
+    const path = `${this.hotelPath('/availability/calendar', hotelSlug)}?${params}`
+    return cachedPublicGet(`${this.requireBase()}|${path}`, () => this.request<PublicCalendarResponse>(path), init.signal ?? undefined)
   }
 
   services(init: RequestInit = {}, hotelSlug?: string): Promise<PublicServiceCatalogResponse> {
@@ -228,7 +231,10 @@ export class PublicBookingClient {
       {
         ...init,
         method: 'POST',
-        body: JSON.stringify(body),
+        body: JSON.stringify({
+          ...body,
+          ...(body.code ? { code: body.code.replace(/\s+/g, '') } : {}),
+        }),
       },
     )
   }

@@ -168,15 +168,20 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
   const onPickerOpen = useCallback((open: boolean) => setPickerOpen(open), [])
   const party = { adults: draft.adults, children: draft.children }
   const boundToHandoff = Boolean(handoff && draft.roomTypeId === handoff.roomTypeId)
+  const calendarNeeded = wizard !== 'confirm'
+  const mappedRange = useMemo(
+    () => (boundToHandoff && calendarNeeded ? calendarRangeForStay(draft.checkIn, draft.checkOut, calendarRange) : null),
+    [boundToHandoff, calendarNeeded, calendarRange, draft.checkIn, draft.checkOut],
+  )
   const calendar = useAvailabilityCalendar(
-    boundToHandoff ? null : calendarRange,
+    boundToHandoff || !calendarNeeded ? null : calendarRange,
     party,
     boundToHandoff ? '' : draft.roomTypeId,
     hotelSlug ?? undefined,
   )
   const mapped = useMappedRoomCalendar(
     handoff?.roomTypeSlug || handoff?.catalogSlug || '',
-    boundToHandoff ? calendarRangeForStay(draft.checkIn, draft.checkOut, calendarRange) : null,
+    mappedRange,
     party,
     hotelSlug ?? undefined,
   )
@@ -425,8 +430,13 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
   }, [wizard])
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 15_000)
+    const timer = window.setInterval(() => setNow(Date.now()), wizard === 'confirm' ? 1_000 : 15_000)
     return () => window.clearInterval(timer)
+  }, [wizard])
+  useEffect(() => {
+    const refresh = () => setNow(Date.now())
+    document.addEventListener('visibilitychange', refresh)
+    return () => document.removeEventListener('visibilitychange', refresh)
   }, [])
 
   useEffect(() => {
@@ -460,7 +470,14 @@ export function BookingFlow({ hideIntro = false }: { hideIntro?: boolean }) {
   useEffect(() => {
     if (handoff) return
     const stay = stayUrlFromSearch(params)
-    setDraft((current) => (stayUrlMatchesDraft(stay, current) ? current : { ...current, checkIn: stay.from, checkOut: stay.to, adults: stay.adults, children: stay.children }))
+    setDraft((current) => {
+      // A resumed draft already has dates. An empty URL must not wipe them and
+      // then fight the URL writer, which retriggered availability on every pass.
+      if (!stay.from && !stay.to && (current.checkIn || current.checkOut)) return current
+      return stayUrlMatchesDraft(stay, current)
+        ? current
+        : { ...current, checkIn: stay.from, checkOut: stay.to, adults: stay.adults, children: stay.children }
+    })
   }, [handoff, params])
 
   useEffect(() => {

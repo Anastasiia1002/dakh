@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { publicBookingClient } from './client'
 import { CATALOG_MAP_MISSING_COPY } from '../catalog/categories'
 import { isBookingEnabled, isPublicApiConfigured } from './config'
-import { errorCopy, isAbortError, isPublicApiError, retryAfterSeconds, stayRejection, STAY_RANGE_COPY, type StayRejectionKind } from './errors'
+import { errorCopy, isAbortError, stayRejection, STAY_RANGE_COPY, type StayRejectionKind } from './errors'
 import {
   availabilityMatchesSearch,
   availabilitySearchStatus,
@@ -175,7 +175,6 @@ export function useStaySearch(
           })
         }
       })
-
     return () => controller.abort()
   }, [adults, availabilityKey, checkIn, checkOut, children, guestCount, kind, requestedHotel])
 
@@ -205,77 +204,56 @@ export function useStaySearch(
     })
     if (!body) return
     const controller = new AbortController()
-    let retryTimer = 0
-    let attempts = 0
-
-    const failQuote = (error: unknown) => {
-      const rejection = stayRejection(error)
-      setQuote(null)
-      setQuoteError(rejection?.message ?? errorCopy(error))
-      setQuoteReadyKey(requestedKey)
-      if (!rejection) return
-      // A closed booking window can open later the same day. Remember only
-      // stay-length failures so a refreshed eligible date can be quoted again.
-      if (rejection.kind === 'range') rejectedQuoteKeys.current.add(requestedKey)
-      rejectionSerial.current += 1
-      setStayRejectionState({
-        id: rejectionSerial.current,
-        kind: rejection.kind,
-        message: rejection.message,
-        checkIn: input.checkIn,
-        checkOut: input.checkOut,
-        guestCount: input.guestCount,
-      })
-    }
-
-    const requestQuote = () => {
-      attempts += 1
-      publicBookingClient
-        .quote(body, { signal: controller.signal }, input.requestedHotel)
-        .then((response) => {
-          if (!shouldApplyResponse(requestedKey, latestQuoteKey.current)) return
-          if (
-            !quoteMatchesSearch(response, {
-              checkIn: input.checkIn,
-              checkOut: input.checkOut,
-              guestCount: input.guestCount,
-              adults: input.adults,
-              children: input.children,
-              roomTypeId: input.roomTypeId,
-              ratePlanId: input.ratePlanId,
-              servicesKey: input.servicesKey,
-            })
-          ) {
-            setQuote(null)
-            setQuoteError(
-              serviceSelectionKey(response.services) === input.servicesKey
-                ? 'Сервер повернув інший склад гостей. Спробуйте ще раз.'
-                : 'Сервер повернув інший набір послуг. Спробуйте ще раз.',
-            )
-            setQuoteReadyKey(requestedKey)
-            return
-          }
-          setQuote(response)
-          setQuoteError('')
+    publicBookingClient
+      .quote(body, { signal: controller.signal }, input.requestedHotel)
+      .then((response) => {
+        if (!shouldApplyResponse(requestedKey, latestQuoteKey.current)) return
+        if (
+          !quoteMatchesSearch(response, {
+            checkIn: input.checkIn,
+            checkOut: input.checkOut,
+            guestCount: input.guestCount,
+            adults: input.adults,
+            children: input.children,
+            roomTypeId: input.roomTypeId,
+            ratePlanId: input.ratePlanId,
+            servicesKey: input.servicesKey,
+          })
+        ) {
+          setQuote(null)
+          setQuoteError(
+            serviceSelectionKey(response.services) === input.servicesKey
+              ? 'Сервер повернув інший склад гостей. Спробуйте ще раз.'
+              : 'Сервер повернув інший набір послуг. Спробуйте ще раз.',
+          )
           setQuoteReadyKey(requestedKey)
+          return
+        }
+        setQuote(response)
+        setQuoteError('')
+        setQuoteReadyKey(requestedKey)
+      })
+      .catch((error: unknown) => {
+        if (isAbortError(error) || !shouldApplyResponse(requestedKey, latestQuoteKey.current)) return
+        const rejection = stayRejection(error)
+        setQuote(null)
+        setQuoteError(rejection?.message ?? errorCopy(error))
+        setQuoteReadyKey(requestedKey)
+        if (!rejection) return
+        // A closed booking window can open later the same day. Remember only
+        // stay-length failures so a refreshed eligible date can be quoted again.
+        if (rejection.kind === 'range') rejectedQuoteKeys.current.add(requestedKey)
+        rejectionSerial.current += 1
+        setStayRejectionState({
+          id: rejectionSerial.current,
+          kind: rejection.kind,
+          message: rejection.message,
+          checkIn: input.checkIn,
+          checkOut: input.checkOut,
+          guestCount: input.guestCount,
         })
-        .catch((error: unknown) => {
-          if (isAbortError(error) || !shouldApplyResponse(requestedKey, latestQuoteKey.current)) return
-          const wait = retryAfterSeconds(error)
-          if (isPublicApiError(error) && error.error === 'RATE_LIMITED' && wait != null && attempts < 4) {
-            retryTimer = window.setTimeout(requestQuote, (wait + 1) * 1000)
-            return
-          }
-          failQuote(error)
-        })
-    }
-
-    requestQuote()
-
-    return () => {
-      window.clearTimeout(retryTimer)
-      controller.abort()
-    }
+      })
+    return () => controller.abort()
   }, [bookingEnabled, quoteKey])
 
   const currentQuote =

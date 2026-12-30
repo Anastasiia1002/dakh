@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { capacityExplanation, indexCalendarDays } from './calendar'
 import { readRoomSlugMap } from './config'
 import { findRoomTypeBySlug, resolveRoomTypeSlug } from './roomIdentity'
@@ -41,22 +41,28 @@ export function useMappedRoomCalendar(
 
   const nextId = matched?.roomTypeId ?? ''
   const nextDays = indexed ?? EMPTY_DAYS
-  if (
-    calendar.status === 'ready' &&
-    (held.slug !== expectedSlug ||
-      held.id !== nextId ||
-      held.days !== nextDays ||
-      held.hotelToday !== calendar.hotelToday ||
-      held.earliestCheckIn !== calendar.earliestCheckIn)
-  ) {
-    setHeld({
-      slug: expectedSlug,
-      id: nextId,
-      days: nextDays,
-      hotelToday: calendar.hotelToday,
-      earliestCheckIn: calendar.earliestCheckIn,
+
+  useEffect(() => {
+    if (calendar.status !== 'ready') return
+    setHeld((current) => {
+      if (
+        current.slug === expectedSlug &&
+        current.id === nextId &&
+        current.days === nextDays &&
+        current.hotelToday === calendar.hotelToday &&
+        current.earliestCheckIn === calendar.earliestCheckIn
+      ) {
+        return current
+      }
+      return {
+        slug: expectedSlug,
+        id: nextId,
+        days: nextDays,
+        hotelToday: calendar.hotelToday,
+        earliestCheckIn: calendar.earliestCheckIn,
+      }
     })
-  }
+  }, [calendar.earliestCheckIn, calendar.hotelToday, calendar.status, expectedSlug, nextDays, nextId])
 
   const verified = held.slug === expectedSlug
   const roomTypeId = verified ? held.id : ''
