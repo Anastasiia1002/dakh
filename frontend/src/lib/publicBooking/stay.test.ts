@@ -100,9 +100,13 @@ describe('stay helpers', () => {
     const calendarHook = readFileSync(new URL('./useAvailabilityCalendar.ts', import.meta.url), 'utf8')
     assert.match(calendarHook, /\[from, requestKey, requestedHotel, roomTypeId, split, to\]/)
     assert.doesNotMatch(calendarHook, /\[range, requestKey/)
+    assert.doesNotMatch(calendarHook, /RATE_LIMITED/)
+    const staySearch = readFileSync(new URL('./useStaySearch.ts', import.meta.url), 'utf8')
+    assert.doesNotMatch(staySearch, /RATE_LIMITED/)
     const flow = readFileSync(new URL('../../pages/BookingFlow.tsx', import.meta.url), 'utf8')
     assert.match(flow, /wizard !== 'confirm'/)
     assert.match(flow, /An empty URL must not wipe them/)
+    assert.match(flow, /mappedRange/)
   })
 
   it('accepts a 1–30 night stay and rejects a 31st night', () => {

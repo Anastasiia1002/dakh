@@ -9,11 +9,9 @@ import {
 } from './calendar'
 import { CATALOG_MAP_MISSING_COPY } from '../catalog/categories'
 import { isPublicApiConfigured } from './config'
-import { errorCopy, isAbortError, isPublicApiError, retryAfterSeconds } from './errors'
+import { errorCopy, isAbortError } from './errors'
 import { calendarQueryFromParty, guestComposition, shouldApplyResponse } from './stay'
 import type { PublicCalendarDay, PublicCalendarRoomType } from './types'
-
-const MAX_CALENDAR_RETRIES = 3
 
 export function useAvailabilityCalendar(
   range: { from: string; to: string } | null,
@@ -58,59 +56,38 @@ export function useAvailabilityCalendar(
     })
     if (!query) return
     const controller = new AbortController()
-    let retryTimer = 0
-    let attempts = 0
-
-    const fail = (reason: unknown) => {
-      if (isAbortError(reason) || !shouldApplyResponse(requestedKey, latestKey.current)) return
-      setRoomTypes([])
-      setHotelToday(null)
-      setEarliestCheckIn(undefined)
-      setError(errorCopy(reason))
-      setReadyKey(requestedKey)
-    }
-
-    const load = () => {
-      attempts += 1
-      publicBookingClient
-        .calendar(query, { signal: controller.signal }, requestedHotel)
-        .then((response) => {
-          if (!shouldApplyResponse(requestedKey, latestKey.current)) return
-          if (
-            !isCalendarResponse(response) ||
-            response.from !== from ||
-            response.to !== to ||
-            !calendarMatchesParty(response, split)
-          ) {
-            setRoomTypes([])
-            setHotelToday(null)
-            setEarliestCheckIn(undefined)
-            setError('Не вдалося дізнатися наявність. Дати не показано як вільні.')
-            setReadyKey(requestedKey)
-            return
-          }
-          setRoomTypes(response.roomTypes)
-          setHotelToday(response.hotelToday)
-          setEarliestCheckIn(response.earliestCheckIn)
-          setError('')
+    publicBookingClient
+      .calendar(query, { signal: controller.signal }, requestedHotel)
+      .then((response) => {
+        if (!shouldApplyResponse(requestedKey, latestKey.current)) return
+        if (
+          !isCalendarResponse(response) ||
+          response.from !== from ||
+          response.to !== to ||
+          !calendarMatchesParty(response, split)
+        ) {
+          setRoomTypes([])
+          setHotelToday(null)
+          setEarliestCheckIn(undefined)
+          setError('Не вдалося дізнатися наявність. Дати не показано як вільні.')
           setReadyKey(requestedKey)
-        })
-        .catch((reason: unknown) => {
-          if (isAbortError(reason) || !shouldApplyResponse(requestedKey, latestKey.current)) return
-          const wait = retryAfterSeconds(reason)
-          if (isPublicApiError(reason) && reason.error === 'RATE_LIMITED' && wait != null && attempts < MAX_CALENDAR_RETRIES) {
-            retryTimer = window.setTimeout(load, Math.max(1, wait) * 1000)
-            return
-          }
-          fail(reason)
-        })
-    }
-
-    load()
-    return () => {
-      window.clearTimeout(retryTimer)
-      controller.abort()
-    }
+          return
+        }
+        setRoomTypes(response.roomTypes)
+        setHotelToday(response.hotelToday)
+        setEarliestCheckIn(response.earliestCheckIn)
+        setError('')
+        setReadyKey(requestedKey)
+      })
+      .catch((reason: unknown) => {
+        if (isAbortError(reason) || !shouldApplyResponse(requestedKey, latestKey.current)) return
+        setRoomTypes([])
+        setHotelToday(null)
+        setEarliestCheckIn(undefined)
+        setError(errorCopy(reason))
+        setReadyKey(requestedKey)
+      })
+    return () => controller.abort()
   }, [from, requestKey, requestedHotel, roomTypeId, split, to])
 
   const status: CalendarLoadStatus = hotelMissing
