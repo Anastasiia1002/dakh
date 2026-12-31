@@ -14,6 +14,7 @@ import {
 import { guestCountLabel } from '../lib/ukrainian'
 import { BOOKING_DISABLED_COPY, isBookingEnabled } from '../lib/publicBooking/config'
 import { siteBtnGhost, siteBtnPrimary, siteLabel, sitePanel } from '../lib/siteChrome'
+import { usePublicHotelContacts } from '../lib/usePublicHotelContacts'
 
 function accommodationName(roomTypeId: string, roomTypeName: string) {
   return (
@@ -23,6 +24,7 @@ function accommodationName(roomTypeId: string, roomTypeName: string) {
 }
 
 export function MyBookingPage() {
+  const contacts = usePublicHotelContacts()
   const bookingEnabled = isBookingEnabled()
   const [code, setCode] = useState('')
   const [revealed, setRevealed] = useState(false)
@@ -180,15 +182,14 @@ export function MyBookingPage() {
           </p>
           <div className="mt-6 text-sm text-wood/80">
             <p>{site.hotel}</p>
-            <p className="mt-1">{site.address}</p>
+            <p className="mt-1">{contacts.address ?? site.address}</p>
             <p className="mt-1">
-              <a href={site.phoneHrefs[0]}>{site.phones[0]}</a>
-              {site.phones[1] ? (
-                <>
-                  {' · '}
-                  <a href={site.phoneHrefs[1]}>{site.phones[1]}</a>
-                </>
-              ) : null}
+              {contacts.phones.map((phone, index) => (
+                <span key={phone}>
+                  {index > 0 ? ' · ' : null}
+                  <a href={contacts.phoneHrefs[index]}>{phone}</a>
+                </span>
+              ))}
             </p>
           </div>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
